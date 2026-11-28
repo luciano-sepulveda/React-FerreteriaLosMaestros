@@ -1,18 +1,32 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { actualizarProducto, obtenerProducto } from './productoService';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import api from './api';
+import { actualizarProducto, listarProductos } from './productoService';
+
+vi.mock('./api', () => ({
+  default: {
+    get: vi.fn(),
+    put: vi.fn()
+  }
+}));
 
 describe('productoService', () => {
-    beforeEach(() => {
-        localStorage.clear();
-    });
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-    afterEach(() => {
-        localStorage.clear();
-    });
+  it('lista productos y devuelve el cuerpo de la respuesta', async () => {
+    const productos = [{ id: 1, nombre: 'Producto' }];
+    api.get.mockResolvedValue({ data: productos });
 
-    it('actualizarProducto cambia el stock y queda guardado', () => {
-        actualizarProducto(1, { stock: 5 });
+    await expect(listarProductos()).resolves.toEqual(productos);
+    expect(api.get).toHaveBeenCalledWith('/productos');
+  });
 
-        expect(obtenerProducto(1).stock).toBe(5);
-    });
+  it('actualiza un producto y devuelve el cuerpo de la respuesta', async () => {
+    const producto = { id: 1, stock: 5 };
+    api.put.mockResolvedValue({ data: producto });
+
+    await expect(actualizarProducto(1, { stock: 5 })).resolves.toEqual(producto);
+    expect(api.put).toHaveBeenCalledWith('/productos/1', { stock: 5 });
+  });
 });

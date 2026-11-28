@@ -1,38 +1,48 @@
-import { Container, Row, Col } from 'react-bootstrap';
+import { useState } from 'react';
+import { Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import TarjetaLogin from '../components/organisms/TarjetaLogin';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useSesion from '../hooks/useSesion';
-import { obtenerUsuarioPorCorreo } from '../services/usuarioService';
+import { iniciarSesionApi } from '../services/autenticacionService';
+import { crearLoginRequestDto } from '../dto/autenticacion.dto';
+import { obtenerMensajeError } from '../services/api';
 
 const Login = () => {
   useTituloPagina('Iniciar Sesión');
   const navegar = useNavigate();
   const { iniciarSesion } = useSesion();
+  const [estaCargando, setEstaCargando] = useState(false);
+  const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
-  const manejarLoginExitoso = (datosUsuario) => {
-    const correoUsuario = datosUsuario.correo || datosUsuario.email;
-    const usuarioEncontrado = obtenerUsuarioPorCorreo(correoUsuario);
-
-    if (usuarioEncontrado) {
-      iniciarSesion(usuarioEncontrado);
-    } else {
-      const usuarioActivo = {
-        correo: correoUsuario,
-        rol: correoUsuario.includes('admin') ? 'Administrador Bodega' : 'Contratista'
-      };
-      iniciarSesion(usuarioActivo);
-    }
-
-    setTimeout(() => {
+  const manejarLoginExitoso = async (formulario) => {
+    setEstaCargando(true);
+    setMensaje({ tipo: '', texto: '' });
+    try {
+      const respuesta = await iniciarSesionApi(crearLoginRequestDto(formulario));
+      const token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil;
+      iniciarSesion(token, usuario || { correo: formulario.correo });
+      setMensaje({ tipo: 'success', texto: 'Sesión iniciada correctamente.' });
       navegar('/catalogo');
-    }, 600);
+    } catch (error) {
+      setMensaje({ tipo: 'danger', texto: obtenerMensajeError(error) });
+    } finally {
+      setEstaCargando(false);
+    }
   };
 
   return (
     <Container className="py-5">
       <Row className="justify-content-center">
         <Col xs={12} sm={10} md={8} lg={6} xl={5}>
+          {mensaje.texto && <Alert variant={mensaje.tipo}>{mensaje.texto}</Alert>}
+          {estaCargando && (
+            <div className="text-center mb-3" role="status">
+              <Spinner size="sm" animation="border" className="me-2" />
+              Iniciando sesión...
+            </div>
+          )}
           <TarjetaLogin alLoginExitoso={manejarLoginExitoso} />
 
           <div className="text-center mt-3">

@@ -1,4 +1,5 @@
-import { Container, Row, Col, Card } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Container, Row, Col, Card, Alert, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import Boton from '../components/atoms/Boton';
@@ -6,14 +7,36 @@ import { listarProductos } from '../services/productoService';
 import { listarCategorias } from '../services/categoriaService';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useCarrito from '../hooks/useCarrito';
+import { obtenerMensajeError } from '../services/api';
 
 const Inicio = () => {
   useTituloPagina('Inicio');
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const productosDestacados = listarProductos().slice(0, 3);
+  const [productos, setProductos] = useState([]);
+  const [estaCargando, setEstaCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState('');
   const categorias = listarCategorias();
 
+  useEffect(() => {
+    let vigente = true;
+    listarProductos()
+      .then((respuesta) => {
+        const lista = Array.isArray(respuesta) ? respuesta : respuesta.content || [];
+        if (vigente) setProductos(lista);
+      })
+      .catch((error) => {
+        if (vigente) setErrorCarga(obtenerMensajeError(error));
+      })
+      .finally(() => {
+        if (vigente) setEstaCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  const productosDestacados = productos.slice(0, 3);
 
   const manejarAgregarCarrito = (producto, cantidad = 1) => {
     agregarAlCarrito(producto, cantidad);
@@ -110,9 +133,17 @@ const Inicio = () => {
               tamano="sm"
               claseAdicional="w-auto px-3"
               alHacerClic={() => navegar('/catalogo')}
-              texto={`Ver todos (${listarProductos().length}) →`}
+              texto={`Ver todos (${productos.length}) →`}
             />
           </div>
+
+          {estaCargando && (
+            <Alert variant="info" role="status">
+              <Spinner size="sm" animation="border" className="me-2" />
+              Cargando productos destacados...
+            </Alert>
+          )}
+          {errorCarga && <Alert variant="danger">{errorCarga}</Alert>}
 
           <Row className="g-4">
             {productosDestacados.map((productoItem) => (

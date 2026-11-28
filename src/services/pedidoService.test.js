@@ -1,33 +1,23 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import api from './api';
 import { crearPedido } from './pedidoService';
-import { obtenerProducto } from './productoService';
 
-describe('crearPedido', () => {
-    beforeEach(() => {
-        localStorage.clear();
-    });
+vi.mock('./api', () => ({
+  default: {
+    post: vi.fn()
+  }
+}));
 
-    afterEach(() => {
-        localStorage.clear();
-    });
+describe('pedidoService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
-    it('lanza un error si el pedido no tiene ítems', () => {
-        const pedidoVacio = { folio: 'PED-000001', items: [] };
+  it('crea pedidos y devuelve el cuerpo de la respuesta', async () => {
+    const pedido = { id: 8, items: [{ productoId: 1, cantidad: 2 }] };
+    api.post.mockResolvedValue({ data: pedido });
 
-        expect(() => crearPedido(pedidoVacio)).toThrow('al menos un ítem');
-    });
-
-    it('descuenta del stock la cantidad comprada', () => {
-        const producto = obtenerProducto(1);
-        const stockAntes = producto.stock;
-        const pedido = {
-            folio: 'PED-000002',
-            esCotizacion: false,
-            items: [{ producto, cantidad: 2, subtotal: 2 * producto.precioVenta }]
-        };
-
-        crearPedido(pedido);
-
-        expect(obtenerProducto(1).stock).toBe(stockAntes - 2);
-    });
+    await expect(crearPedido(pedido)).resolves.toEqual(pedido);
+    expect(api.post).toHaveBeenCalledWith('/pedidos', pedido);
+  });
 });

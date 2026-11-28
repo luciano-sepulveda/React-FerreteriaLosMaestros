@@ -1,42 +1,92 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SesionContext } from './SesionContexto';
+import { obtenerPerfilApi } from '../services/autenticacionService';
 
-const CLAVE_USUARIO_ACTIVO = 'usuario_activo';
+function leerUsuarioSesion() {
+  const guardado = sessionStorage.getItem('usuarioSesion');
+  if (!guardado) return null;
+  try {
+    return JSON.parse(guardado);
+  } catch {
+    sessionStorage.removeItem('usuarioSesion');
+    return null;
+  }
+}
 
 export function SesionProvider(props) {
-  const [usuarioActivo, setUsuarioActivo] = useState(() => {
-    try {
-      const guardado = localStorage.getItem(CLAVE_USUARIO_ACTIVO);
-      return guardado ? JSON.parse(guardado) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [tokenAcceso, setTokenAcceso] = useState(() => sessionStorage.getItem('tokenAcceso'));
+  const [usuarioSesion, setUsuarioSesion] = useState(leerUsuarioSesion);
+  const [estaValidandoSesion, setEstaValidandoSesion] = useState(Boolean(tokenAcceso));
+  const [errorSesion, setErrorSesion] = useState('');
 
-  const iniciarSesion = (usuario) => {
-    setUsuarioActivo(usuario);
-    try {
-      localStorage.setItem(CLAVE_USUARIO_ACTIVO, JSON.stringify(usuario));
-    } catch {
-      return null;
-    }
-  };
+  const cerrarSesion = useCallback(() => {
+    sessionStorage.removeItem('tokenAcceso');
+    sessionStorage.removeItem('usuarioSesion');
+    setTokenAcceso(null);
+    setUsuarioSesion(null);
+    setEstaValidandoSesion(false);
+    setErrorSesion('');
+  }, []);
 
-  const cerrarSesion = () => {
-    setUsuarioActivo(null);
-    try {
-      localStorage.removeItem(CLAVE_USUARIO_ACTIVO);
-    } catch {
-      return null;
+  useEffect(() => {
+    if (!tokenAcceso) return undefined;
+
+    let vigente = true;
+    obtenerPerfilApi()
+      .then((perfil) => {
+        if (!vigente) return;
+        const usuario = perfil.usuarioSesion || perfil.usuario || perfil;
+        setUsuarioSesion(usuario);
+        sessionStorage.setItem('usuarioSesion', JSON.stringify(usuario));
+      })
+      .catch(() => {
+        if (!vigente) return;
+        cerrarSesion();
+        setErrorSesion('No fue posible validar tu sesión. Inicia sesión nuevamente.');
+      })
+      .finally(() => {
+        if (vigente) setEstaValidandoSesion(false);
+      });
+
+    return () => {
+      vigente = false;
+    };
+  }, [tokenAcceso, cerrarSesion]);
+
+  const iniciarSesion = useCallback((token, usuario) => {
+    if (!token) {
+      throw new Error('La respuesta de autenticación no contiene un token de acceso.');
     }
-  };
+    sessionStorage.setItem('tokenAcceso', token);
+    sessionStorage.setItem('usuarioSesion', JSON.stringify(usuario));
+    setTokenAcceso(token);
+    setUsuarioSesion(usuario);
+    setEstaValidandoSesion(true);
+    setErrorSesion('');
+  }, []);
+
+  const tieneRol = useCallback((rolesPermitidos) => {
+    if (!usuarioSesion) return false;
+    const rolesUsuario = Array.isArray(usuarioSesion.roles)
+      ? usuarioSesion.roles.map((rol) => typeof rol === 'string' ? rol : rol.authority || rol.nombre)
+      : [usuarioSesion.rol || usuarioSesion.role];
+    const rolesNormalizados = rolesUsuario
+      .filter(Boolean)
+      .map((rol) => rol.toUpperCase().replace(/^ROLE_/, ''));
+    return rolesPermitidos.some((rol) => rolesNormalizados.includes(rol.toUpperCase()));
+  }, [usuarioSesion]);
 
   return (
     <SesionContext.Provider
       value={{
-        usuarioActivo,
+        tokenAcceso,
+        usuarioSesion,
+        usuarioActivo: usuarioSesion,
+        estaValidandoSesion,
+        errorSesion,
         iniciarSesion,
-        cerrarSesion
+        cerrarSesion,
+        tieneRol
       }}
     >
       {props.children}

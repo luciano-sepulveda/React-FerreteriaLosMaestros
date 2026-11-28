@@ -1,50 +1,26 @@
-import { usuariosIniciales } from '../data/usuarios';
+import api from './api';
 
-const CLAVE = 'ferreteria_usuarios';
-
-function leer() {
-  const guardado = localStorage.getItem(CLAVE);
-  if (guardado === null) {
-    localStorage.setItem(CLAVE, JSON.stringify(usuariosIniciales));
-    return [...usuariosIniciales];
-  }
-  try {
-    return JSON.parse(guardado);
-  } catch {
-    return [...usuariosIniciales];
-  }
+export async function listarUsuarios() {
+  const respuesta = await api.get('/usuarios');
+  return respuesta.data;
 }
 
-function guardar(lista) {
-  localStorage.setItem(CLAVE, JSON.stringify(lista));
+export async function obtenerUsuarioPorId(id) {
+  const respuesta = await api.get(`/usuarios/${id}`);
+  return respuesta.data;
 }
 
-export function listarUsuarios() {
-  return leer();
+export async function crearUsuario(datos) {
+  const respuesta = await api.post('/usuarios', datos);
+  return respuesta.data;
 }
 
-export function obtenerUsuario(id) {
-  const idNum = Number(id);
-  return leer().find((u) => u.id === idNum) ?? null;
+export async function actualizarUsuario(id, datos) {
+  const respuesta = await api.put(`/usuarios/${id}`, datos);
+  return respuesta.data;
 }
 
-export function obtenerUsuarioPorCorreo(correo) {
-  if (!correo) return null;
-  const correoNormalizado = correo.toLowerCase().trim();
-  return leer().find((u) => (u.correo || '').toLowerCase().trim() === correoNormalizado) ?? null;
-}
-
-export function crearUsuario(datos) {
-  const lista = leer();
-  const nuevoId = Math.max(0, ...lista.map((u) => u.id)) + 1;
-  const nuevo = { ...datos, id: nuevoId };
-  guardar([...lista, nuevo]);
-  return nuevo;
-}
-
-export function actualizarUsuario(id, cambios) {
-  const idNum = Number(id);
-  const lista = leer().map((u) => (u.id === idNum ? { ...u, ...cambios } : u));
-  guardar(lista);
-  return lista.find((u) => u.id === idNum) ?? null;
+export async function eliminarUsuario(id) {
+  const respuesta = await api.delete(`/usuarios/${id}`);
+  return respuesta.data;
 }

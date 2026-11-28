@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import { Container, Tab, Nav, Alert } from 'react-bootstrap';
+import { useCallback, useEffect, useState } from 'react';
+import { Container, Tab, Nav, Alert, Spinner } from 'react-bootstrap';
+import { Navigate } from 'react-router-dom';
 import {
   listarProductos,
-  crearProducto,
+  guardarProducto,
   actualizarProducto,
-  eliminarProducto,
-  listarCriticos,
-  reiniciarProductos
+  eliminarProducto
 } from '../services/productoService';
 import {
   listarCategorias,
@@ -19,8 +18,7 @@ import {
   actualizarUsuario
 } from '../services/usuarioService';
 import {
-  listarPedidos,
-  listarPedidosPorCorreo
+  listarPedidos
 } from '../services/pedidoService';
 import {
   contarPedidosPorTipo,
@@ -28,6 +26,11 @@ import {
   obtenerProductosMasSolicitados
 } from '../utils/reportesUtils';
 import useTituloPagina from '../hooks/useTituloPagina';
+import useSesion from '../hooks/useSesion';
+import { crearProductoRequestDto } from '../dto/producto.dto';
+import { crearUsuarioRequestDto } from '../dto/usuario.dto';
+import { obtenerMensajeError } from '../services/api';
+import { verificarStockBajo } from '../utils/stockUtils';
 
 import Boton from '../components/atoms/Boton';
 import Etiqueta from '../components/atoms/Etiqueta';
@@ -43,12 +46,15 @@ import PerfilAdministrador from '../components/organisms/PerfilAdministrador';
 
 const Administracion = () => {
   useTituloPagina('Panel de Administración - Ferretería Los Maestros');
+  const { tieneRol, estaValidandoSesion } = useSesion();
+  const tieneAcceso = tieneRol(['ADMINISTRADOR', 'VENDEDOR']);
 
-  const [productos, setProductos] = useState(() => listarProductos());
-  const [criticos, setCriticos] = useState(() => listarCriticos());
-  const [solicitudes, setSolicitudes] = useState(() => listarPedidos());
-  const [usuarios, setUsuarios] = useState(() => listarUsuarios());
+  const [productos, setProductos] = useState([]);
+  const [solicitudes, setSolicitudes] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
   const [categorias, setCategorias] = useState(() => listarCategorias());
+  const [estaCargando, setEstaCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState('');
   const [pestanaActiva, setPestanaActiva] = useState('dashboard');
 
   const [productoEditando, setProductoEditando] = useState(null);
@@ -66,58 +72,89 @@ const Administracion = () => {
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [filtroTexto, setFiltroTexto] = useState('');
 
-  const cargarDatos = () => {
-    setProductos(listarProductos());
-    setCriticos(listarCriticos());
-    setUsuarios(listarUsuarios());
-    setSolicitudes(listarPedidos());
+  const cargarDatos = useCallback(async () => {
+    const [listaProductos, listaUsuarios, listaPedidos] = await Promise.all([
+      listarProductos(),
+      listarUsuarios(),
+      listarPedidos()
+    ]);
+    setProductos(Array.isArray(listaProductos) ? listaProductos : listaProductos.content || []);
+    setUsuarios(Array.isArray(listaUsuarios) ? listaUsuarios : listaUsuarios.content || []);
+    setSolicitudes(Array.isArray(listaPedidos) ? listaPedidos : listaPedidos.content || []);
     setCategorias(listarCategorias());
-  };
+  }, []);
+
+  useEffect(() => {
+    if (estaValidandoSesion || !tieneAcceso) return undefined;
+    let vigente = true;
+    Promise.resolve()
+      .then(() => cargarDatos())
+      .catch((error) => {
+        if (vigente) setErrorCarga(obtenerMensajeError(error));
+      })
+      .finally(() => {
+        if (vigente) setEstaCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [cargarDatos, estaValidandoSesion, tieneAcceso]);
 
   const mostrarAlerta = (tipo, texto) => {
     setMensaje({ tipo, texto });
     setTimeout(() => setMensaje({ tipo: '', texto: '' }), 4000);
   };
 
-  const manejarGuardarProducto = (datosProducto) => {
-    if (productoEditando) {
-      actualizarProducto(productoEditando.id, datosProducto);
-      mostrarAlerta('success', `✓ Producto "${datosProducto.nombre}" actualizado correctamente.`);
-    } else {
-      crearProducto(datosProducto);
-      mostrarAlerta('success', `✓ Nuevo producto "${datosProducto.nombre}" agregado al catálogo.`);
+  const manejarGuardarProducto = async (datosProducto) => {
+    try {
+      const datosDto = crearProductoRequestDto(datosProducto);
+      if (productoEditando) {
+        await actualizarProducto(productoEditando.id, datosDto);
+        mostrarAlerta('success', `✓ Producto "${datosProducto.nombre}" actualizado correctamente.`);
+      } else {
+        await guardarProducto(datosDto);
+        mostrarAlerta('success', `✓ Nuevo producto "${datosProducto.nombre}" agregado al catálogo.`);
+      }
+      setProductoEditando(null);
+      setMostrarFormularioProducto(false);
+      await cargarDatos();
+    } catch (error) {
+      mostrarAlerta('danger', obtenerMensajeError(error));
     }
-    setProductoEditando(null);
-    setMostrarFormularioProducto(false);
-    cargarDatos();
   };
 
-  const manejarEliminarProducto = (id, nombre) => {
+  const manejarEliminarProducto = async (id, nombre) => {
     if (window.confirm(`¿Estás seguro de que deseas eliminar el producto "${nombre}"?`)) {
-      eliminarProducto(id);
-      mostrarAlerta('info', `Producto "${nombre}" eliminado del catálogo.`);
-      cargarDatos();
+      try {
+        await eliminarProducto(id);
+        mostrarAlerta('info', `Producto "${nombre}" eliminado del catálogo.`);
+        await cargarDatos();
+      } catch (error) {
+        mostrarAlerta('danger', obtenerMensajeError(error));
+      }
     }
   };
 
-  const manejarReponerStock = (id, stockActual) => {
-    actualizarProducto(id, { stock: stockActual + 25 });
-    mostrarAlerta('success', 'Se han añadido +25 unidades al stock.');
-    cargarDatos();
+  const manejarReponerStock = async (id, stockActual) => {
+    const producto = productos.find((item) => item.id === id);
+    if (!producto) return;
+    try {
+      await actualizarProducto(id, crearProductoRequestDto({ ...producto, stock: stockActual + 25 }));
+      mostrarAlerta('success', 'Se han añadido +25 unidades al stock.');
+      await cargarDatos();
+    } catch (error) {
+      mostrarAlerta('danger', obtenerMensajeError(error));
+    }
   };
 
   const manejarReiniciar = () => {
-    if (window.confirm('¿Deseas restablecer todos los productos a los valores iniciales de fábrica?')) {
-      reiniciarProductos();
-      mostrarAlerta('warning', 'Catálogo restablecido a sus valores originales.');
-      cargarDatos();
-    }
+    mostrarAlerta('warning', 'La restauración del catálogo no está disponible en el servicio del servidor.');
   };
 
-  const manejarGuardarCategoria = (nombreCategoria) => {
+  const manejarGuardarCategoria = async (nombreCategoria) => {
     try {
       if (categoriaEditando) {
-        actualizarCategoria(categoriaEditando, nombreCategoria);
+        await actualizarCategoria(categoriaEditando, nombreCategoria);
         mostrarAlerta('success', `✓ Categoría actualizada a "${nombreCategoria}".`);
       } else {
         crearCategoria(nombreCategoria);
@@ -125,37 +162,53 @@ const Administracion = () => {
       }
       setCategoriaEditando(null);
       setMostrarFormularioCategoria(false);
-      cargarDatos();
+      cargarDatos().catch((error) => mostrarAlerta('danger', obtenerMensajeError(error)));
     } catch (err) {
       mostrarAlerta('danger', err.message);
     }
   };
 
-  const manejarGuardarUsuario = (datosUsuario) => {
-    if (usuarioEditando) {
-      actualizarUsuario(usuarioEditando.id, datosUsuario);
-      mostrarAlerta('success', `✓ Usuario "${datosUsuario.nombreCompleto}" actualizado.`);
-    } else {
-      crearUsuario(datosUsuario);
-      mostrarAlerta('success', `✓ Nuevo usuario "${datosUsuario.nombreCompleto}" registrado.`);
+  const manejarGuardarUsuario = async (datosUsuario) => {
+    try {
+      const datosDto = crearUsuarioRequestDto(datosUsuario);
+      if (usuarioEditando) {
+        await actualizarUsuario(usuarioEditando.id, datosDto);
+        mostrarAlerta('success', `✓ Usuario "${datosUsuario.nombreCompleto}" actualizado.`);
+      } else {
+        await crearUsuario(datosDto);
+        mostrarAlerta('success', `✓ Nuevo usuario "${datosUsuario.nombreCompleto}" registrado.`);
+      }
+      setUsuarioEditando(null);
+      setMostrarFormularioUsuario(false);
+      await cargarDatos();
+    } catch (error) {
+      mostrarAlerta('danger', obtenerMensajeError(error));
     }
-    setUsuarioEditando(null);
-    setMostrarFormularioUsuario(false);
-    cargarDatos();
   };
 
   const productosFiltrados = productos.filter((p) =>
-    p.nombre.toLowerCase().includes(filtroTexto.toLowerCase()) ||
-    p.codigo.toLowerCase().includes(filtroTexto.toLowerCase()) ||
-    p.categoria.toLowerCase().includes(filtroTexto.toLowerCase())
+    (p.nombre || '').toLowerCase().includes(filtroTexto.toLowerCase()) ||
+    (p.codigo || '').toLowerCase().includes(filtroTexto.toLowerCase()) ||
+    (p.categoria || '').toLowerCase().includes(filtroTexto.toLowerCase())
+  );
+  const criticos = productos.filter((producto) =>
+    verificarStockBajo(Number(producto.stock), Number(producto.stockMinimo))
   );
 
   const totalUnidades = productos.reduce((acc, p) => acc + (p.stock || 0), 0);
   const usuarioAdministrador = usuarios.find((u) => u.rol === 'Administrador Bodega') || usuarios[0];
 
   const pedidosHistorialUsuario = usuarioHistorial
-    ? listarPedidosPorCorreo(usuarioHistorial.correo)
+    ? solicitudes.filter((pedido) => (pedido.correo || '').toLowerCase() === (usuarioHistorial.correo || '').toLowerCase())
     : [];
+
+  if (estaValidandoSesion) {
+    return <Container className="py-5 text-center"><Spinner animation="border" role="status" /><p className="mt-2">Validando sesión...</p></Container>;
+  }
+  if (!tieneAcceso) return <Navigate to="/login" replace />;
+  if (estaCargando) {
+    return <Container className="py-5 text-center"><Spinner animation="border" role="status" /><p className="mt-2">Cargando administración...</p></Container>;
+  }
 
   return (
     <Container fluid className="py-4 px-md-5">
@@ -200,6 +253,7 @@ const Administracion = () => {
           {mensaje.texto}
         </Alert>
       )}
+      {errorCarga && <Alert variant="danger">{errorCarga}</Alert>}
 
       <Tab.Container activeKey={pestanaActiva} onSelect={(k) => setPestanaActiva(k)}>
         <Nav variant="tabs" className="mb-4">

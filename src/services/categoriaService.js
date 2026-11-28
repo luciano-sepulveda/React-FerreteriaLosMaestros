@@ -42,7 +42,7 @@ export function crearCategoria(nombre) {
   return nuevaLista;
 }
 
-export function actualizarCategoria(nombreActual, nombreNuevo) {
+export async function actualizarCategoria(nombreActual, nombreNuevo) {
   if (!nombreNuevo || !nombreNuevo.trim()) {
     throw new Error('El nuevo nombre de la categoría es obligatorio.');
   }
@@ -58,15 +58,14 @@ export function actualizarCategoria(nombreActual, nombreNuevo) {
     }
   }
 
+  const productos = await listarProductos();
+  await Promise.all(
+    productos
+      .filter((producto) => producto.categoria === nombreActualLimpio)
+      .map((producto) => actualizarProducto(producto.id, { ...producto, categoria: nombreNuevoLimpio }))
+  );
   const nuevaLista = lista.map((cat) => (cat === nombreActualLimpio ? nombreNuevoLimpio : cat));
   guardar(nuevaLista);
-
-  const productos = listarProductos();
-  productos.forEach((p) => {
-    if (p.categoria === nombreActualLimpio) {
-      actualizarProducto(p.id, { categoria: nombreNuevoLimpio });
-    }
-  });
 
   return nuevaLista;
 }

@@ -3,6 +3,11 @@ import { CarritoContext } from './CarritoContexto';
 
 const CLAVE_ALMACENAMIENTO = 'ferreteria_los_maestros_carrito';
 
+function obtenerStockDisponible(producto) {
+  const stock = Number(producto.stock);
+  return Number.isFinite(stock) ? stock : 999;
+}
+
 export function CarritoProvider(props) {
   const [elementosCarrito, setElementosCarrito] = useState(() => {
     try {
@@ -22,7 +27,7 @@ export function CarritoProvider(props) {
   }, [elementosCarrito]);
 
   const agregarAlCarrito = (producto, cantidad = 1) => {
-    if (!producto || cantidad <= 0) return;
+    if (!producto || cantidad <= 0 || obtenerStockDisponible(producto) <= 0) return;
 
     setElementosCarrito((elementosPrevios) => {
       const indiceExistente = elementosPrevios.findIndex(
@@ -33,7 +38,7 @@ export function CarritoProvider(props) {
         const itemActual = elementosPrevios[indiceExistente];
         const nuevaCantidad = Math.min(
           itemActual.cantidad + cantidad,
-          producto.stock || 999
+          obtenerStockDisponible(producto)
         );
         const listaActualizada = [...elementosPrevios];
         listaActualizada[indiceExistente] = {
@@ -44,7 +49,7 @@ export function CarritoProvider(props) {
         return listaActualizada;
       }
 
-      const cantidadValida = Math.min(cantidad, producto.stock || 999);
+      const cantidadValida = Math.min(cantidad, obtenerStockDisponible(producto));
       const nuevoElemento = {
         producto,
         cantidad: cantidadValida,
@@ -65,7 +70,7 @@ export function CarritoProvider(props) {
         if (item.producto.id === idProducto) {
           const cantidadAjustada = Math.min(
             nuevaCantidad,
-            item.producto.stock || 999
+            obtenerStockDisponible(item.producto)
           );
           return {
             ...item,

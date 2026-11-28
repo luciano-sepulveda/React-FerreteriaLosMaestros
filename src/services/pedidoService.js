@@ -1,50 +1,21 @@
-const CLAVE = 'ferreteria_pedidos';
+import api from './api';
 
-function leer() {
-  const guardado = localStorage.getItem(CLAVE);
-  if (!guardado) {
-    return [];
-  }
-  try {
-    return JSON.parse(guardado);
-  } catch {
-    return [];
-  }
+export async function crearPedido(datos) {
+  const respuesta = await api.post('/pedidos', datos);
+  return respuesta.data;
 }
 
-function guardar(lista) {
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(lista));
-  } catch (error) {
-    throw new Error('No se pudo guardar el pedido: ' + error.message, { cause: error });
-  }
+export async function listarPedidos() {
+  const respuesta = await api.get('/pedidos');
+  return respuesta.data;
 }
 
-export function listarPedidos() {
-  return leer();
+export async function obtenerPedidoPorId(id) {
+  const respuesta = await api.get(`/pedidos/${id}`);
+  return respuesta.data;
 }
 
-export function obtenerPedido(folio) {
-  return leer().find((p) => p.folio === folio) ?? null;
-}
-
-export function listarPedidosPorCorreo(correo) {
-  if (!correo) return [];
-  const correoMinusculas = correo.toLowerCase().trim();
-  return leer().filter((p) => (p.correo || '').toLowerCase().trim() === correoMinusculas);
-}
-
-export function crearPedido(datos) {
-  if (!datos || !datos.items || !Array.isArray(datos.items) || datos.items.length === 0) {
-    throw new Error('El pedido debe incluir al menos un ítem.');
-  }
-
-  const lista = leer();
-  const nuevoPedido = {
-    ...datos,
-    estado: 'En preparación'
-  };
-
-  guardar([...lista, nuevoPedido]);
-  return nuevoPedido;
+export async function actualizarEstadoPedido(id, estado) {
+  const respuesta = await api.patch(`/pedidos/${id}/estado`, { estado });
+  return respuesta.data;
 }

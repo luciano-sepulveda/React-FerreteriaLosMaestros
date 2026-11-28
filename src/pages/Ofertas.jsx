@@ -1,19 +1,40 @@
-import { useState } from 'react';
-import { Container, Row, Col, Alert, Badge } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Container, Row, Col, Alert, Badge, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import BannerOferta from '../components/molecules/BannerOferta';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import Boton from '../components/atoms/Boton';
-import { listarOfertas } from '../services/productoService';
+import { listarProductos } from '../services/productoService';
 import useCarrito from '../hooks/useCarrito';
 import useTituloPagina from '../hooks/useTituloPagina';
+import { obtenerMensajeError } from '../services/api';
 
 const Ofertas = () => {
   useTituloPagina('Ofertas y Remates - Ferretería Los Maestros');
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const productosEnOferta = listarOfertas();
+  const [productosEnOferta, setProductosEnOferta] = useState([]);
+  const [estaCargando, setEstaCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState('');
   const [alerta, setAlerta] = useState('');
+
+  useEffect(() => {
+    let vigente = true;
+    listarProductos()
+      .then((respuesta) => {
+        const productos = Array.isArray(respuesta) ? respuesta : respuesta.content || [];
+        if (vigente) setProductosEnOferta(productos.filter((producto) => Boolean(producto.enOferta)));
+      })
+      .catch((error) => {
+        if (vigente) setErrorCarga(obtenerMensajeError(error));
+      })
+      .finally(() => {
+        if (vigente) setEstaCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
 
   const manejarAgregarCarrito = (producto, cantidad = 1) => {
@@ -59,6 +80,14 @@ const Ofertas = () => {
           {alerta}
         </Alert>
       )}
+
+      {estaCargando && (
+        <Alert variant="info" role="status">
+          <Spinner size="sm" animation="border" className="me-2" />
+          Cargando ofertas...
+        </Alert>
+      )}
+      {errorCarga && <Alert variant="danger">{errorCarga}</Alert>}
 
       {productosEnOferta.length === 0 ? (
         <div className="text-center py-5 bg-white rounded-4 shadow-sm border my-4">

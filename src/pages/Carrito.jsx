@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Container, Row, Col, Alert, Breadcrumb } from 'react-bootstrap';
+import { Container, Row, Col, Alert, Breadcrumb, Spinner } from 'react-bootstrap';
 import { useNavigate, Link } from 'react-router-dom';
 import useCarrito from '../hooks/useCarrito';
 import useTituloPagina from '../hooks/useTituloPagina';
@@ -10,6 +10,8 @@ import FormularioCompra from '../components/organisms/FormularioCompra';
 import ComprobanteCompra from '../components/organisms/ComprobanteCompra';
 import ErrorSolicitud from '../components/organisms/ErrorSolicitud';
 import { crearPedido } from '../services/pedidoService';
+import { crearPedidoRequestDto } from '../dto/pedido.dto';
+import { obtenerMensajeError } from '../services/api';
 
 const Carrito = () => {
   useTituloPagina('Carrito de Compras y Pedidos');
@@ -31,6 +33,7 @@ const Carrito = () => {
   const [ordenFinal, setOrdenFinal] = useState(null);
   const [mensajeAlerta, setMensajeAlerta] = useState('');
   const [mensajeError, setMensajeError] = useState('');
+  const [estaEnviando, setEstaEnviando] = useState(false);
 
   const costoDespacho = tipoEntrega === 'despacho' ? 4990 : 0;
   const totalConDespacho = totalPagar + costoDespacho;
@@ -48,7 +51,8 @@ const Carrito = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const manejarGenerarCotizacion = () => {
+  const manejarGenerarCotizacion = async () => {
+    if (estaEnviando) return;
     if (elementosCarrito.length === 0) {
       setMensajeAlerta('Debes tener productos en el carrito para generar una cotización formal.');
       return;
@@ -79,18 +83,23 @@ const Carrito = () => {
     };
 
     try {
-      const pedidoGuardado = crearPedido(nuevaCotizacion);
-      setOrdenFinal(pedidoGuardado);
+      setEstaEnviando(true);
+      const datosPedido = crearPedidoRequestDto(nuevaCotizacion.direccionEntrega, elementosCarrito);
+      const pedidoGuardado = await crearPedido({ ...nuevaCotizacion, ...datosPedido });
+      setOrdenFinal({ ...nuevaCotizacion, ...pedidoGuardado, items: nuevaCotizacion.items });
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setMensajeError(error.message || 'Error al guardar la cotización');
+      setMensajeError(obtenerMensajeError(error));
       setPasoActual('error');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setEstaEnviando(false);
     }
   };
 
-  const manejarConfirmarCompra = (datosComprador) => {
+  const manejarConfirmarCompra = async (datosComprador) => {
+    if (estaEnviando) return;
     const ordenGenerada = {
       ...datosComprador,
       folio: `PED-${Date.now().toString().slice(-6)}`,
@@ -103,15 +112,19 @@ const Carrito = () => {
     };
 
     try {
-      const pedidoGuardado = crearPedido(ordenGenerada);
-      setOrdenFinal(pedidoGuardado);
+      setEstaEnviando(true);
+      const datosPedido = crearPedidoRequestDto(ordenGenerada.direccionEntrega, elementosCarrito);
+      const pedidoGuardado = await crearPedido({ ...ordenGenerada, ...datosPedido });
+      setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
-      setMensajeError(error.message || 'Error al guardar el pedido');
+      setMensajeError(obtenerMensajeError(error));
       setPasoActual('error');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setEstaEnviando(false);
     }
   };
 
@@ -151,6 +164,12 @@ const Carrito = () => {
       {mensajeAlerta && (
         <Alert variant="warning" dismissible onClose={() => setMensajeAlerta('')} className="mb-3">
           {mensajeAlerta}
+        </Alert>
+      )}
+      {estaEnviando && (
+        <Alert variant="info" role="status">
+          <Spinner size="sm" animation="border" className="me-2" />
+          Enviando pedido al servidor...
         </Alert>
       )}
 

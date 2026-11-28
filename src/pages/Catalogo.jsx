@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { Container, Row, Col, Alert, Badge } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Container, Row, Col, Alert, Badge, Spinner } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import FiltroCategoria from '../components/molecules/FiltroCategoria';
 import Boton from '../components/atoms/Boton';
 import { listarProductos } from '../services/productoService';
 import { listarCategorias } from '../services/categoriaService';
+import { obtenerMensajeError } from '../services/api';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useCarrito from '../hooks/useCarrito';
 import { verificarStockBajo } from '../utils/stockUtils';
@@ -14,9 +15,28 @@ const Catalogo = () => {
   const parametros = useParams();
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const productos = listarProductos();
+  const [productos, setProductos] = useState([]);
+  const [estaCargando, setEstaCargando] = useState(true);
+  const [errorCarga, setErrorCarga] = useState('');
   const categorias = listarCategorias();
   const [mensajeNotificacion, setMensajeNotificacion] = useState('');
+
+  useEffect(() => {
+    let vigente = true;
+    listarProductos()
+      .then((respuesta) => {
+        if (vigente) setProductos(Array.isArray(respuesta) ? respuesta : respuesta.content || []);
+      })
+      .catch((error) => {
+        if (vigente) setErrorCarga(obtenerMensajeError(error));
+      })
+      .finally(() => {
+        if (vigente) setEstaCargando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   let productosVisibles = productos;
   let titulo = 'Catálogo Completo';
@@ -25,7 +45,7 @@ const Catalogo = () => {
   if (parametros.nombre) {
     const categoriaSeleccionada = decodeURIComponent(parametros.nombre);
     productosVisibles = productos.filter(
-      (prod) => prod.categoria.toLowerCase() === categoriaSeleccionada.toLowerCase()
+      (prod) => (prod.categoria || '').toLowerCase() === categoriaSeleccionada.toLowerCase()
     );
     titulo = `Categoría: ${categoriaSeleccionada}`;
     subtitulo = `Mostrando ${productosVisibles.length} productos en ${categoriaSeleccionada}.`;
@@ -33,10 +53,10 @@ const Catalogo = () => {
     const textoBuscado = decodeURIComponent(parametros.texto).toLowerCase();
     productosVisibles = productos.filter(
       (prod) =>
-        prod.nombre.toLowerCase().includes(textoBuscado) ||
-        prod.codigo.toLowerCase().includes(textoBuscado) ||
-        prod.marca.toLowerCase().includes(textoBuscado) ||
-        prod.categoria.toLowerCase().includes(textoBuscado)
+        (prod.nombre || '').toLowerCase().includes(textoBuscado) ||
+        (prod.codigo || '').toLowerCase().includes(textoBuscado) ||
+        (prod.marca || '').toLowerCase().includes(textoBuscado) ||
+        (prod.categoria || '').toLowerCase().includes(textoBuscado)
     );
     titulo = `Resultados para "${decodeURIComponent(parametros.texto)}"`;
     subtitulo = `Se encontraron ${productosVisibles.length} productos coincidentes.`;
@@ -104,6 +124,14 @@ const Catalogo = () => {
           />
         </Alert>
       )}
+
+      {estaCargando && (
+        <Alert variant="info" role="status">
+          <Spinner size="sm" animation="border" className="me-2" />
+          Cargando productos...
+        </Alert>
+      )}
+      {errorCarga && <Alert variant="danger">{errorCarga}</Alert>}
 
       {productosConStockBajo.length > 0 && (
         <Alert variant="warning" className="py-2 small d-flex align-items-center">
