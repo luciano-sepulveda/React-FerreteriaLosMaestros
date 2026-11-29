@@ -59,7 +59,11 @@ const Carrito = () => {
       setMensajeAlerta('Debes tener al menos un producto en el carrito para comprar.');
       return;
     }
-    if (!verificarSesionParaCompra()) return;
+    if (!sessionStorage.getItem('tokenAcceso')) {
+      setMensajeError('Debes iniciar sesión antes de confirmar la compra.');
+      setPasoActual('error');
+      return;
+    }
     setPasoActual('checkout');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -121,7 +125,11 @@ const Carrito = () => {
 
   const manejarConfirmarCompra = async (datosComprador) => {
     if (estaEnviando) return;
-    if (!verificarSesionParaCompra()) return;
+    if (!sessionStorage.getItem('tokenAcceso')) {
+      setMensajeError('Debes iniciar sesión antes de confirmar la compra.');
+      setPasoActual('error');
+      return;
+    }
     const ordenGenerada = {
       ...datosComprador,
       folio: `PED-${Date.now().toString().slice(-6)}`,
@@ -135,8 +143,31 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const datosPedido = crearPedidoRequestDto(ordenGenerada, elementosCarrito, tipoEntrega);
-      const pedidoGuardado = await crearPedido(datosPedido);
+      const direccionIngresada = datosComprador.direccion ||
+        datosComprador.indicaciones ||
+        datosComprador.direccionEntrega ||
+        datosComprador.observaciones ||
+        'Retiro en tienda Ferreteria Los Maestros';
+      const direccionNormalizada = String(direccionIngresada).trim() || 'Retiro en tienda Ferreteria Los Maestros';
+      const payload = {
+        direccionEntrega: direccionNormalizada.padEnd(10, ' '),
+        items: elementosCarrito
+          .map((item) => ({
+            productoId: Number(item.id),
+            cantidad: Number(item.cantidad)
+          }))
+          .filter((item) =>
+            Number.isSafeInteger(item.productoId) &&
+            item.productoId > 0 &&
+            Number.isFinite(item.cantidad) &&
+            Number.isInteger(item.cantidad) &&
+            item.cantidad > 0
+          )
+      };
+      if (payload.items.length === 0) {
+        throw new Error('El carrito no contiene productos válidos para confirmar la compra.');
+      }
+      const pedidoGuardado = await crearPedido(payload);
       setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
       setPasoActual('confirmacion');
