@@ -4,8 +4,8 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import TarjetaLogin from '../components/organisms/TarjetaLogin';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useSesion from '../hooks/useSesion';
-import { iniciarSesionApi } from '../services/autenticacionService';
-import { crearLoginRequestDto } from '../dto/autenticacion.dto';
+import { iniciarSesionApi, registrarUsuario } from '../services/autenticacionService';
+import { crearLoginRequestDto, crearRegistroRequestDto } from '../dto/autenticacion.dto';
 import { obtenerMensajeError } from '../services/api';
 
 const Login = () => {
@@ -36,6 +36,32 @@ const Login = () => {
     }
   };
 
+  const manejarRegistroExitoso = async (formulario) => {
+    setEstaCargando(true);
+    setMensaje({ tipo: '', texto: '' });
+    try {
+      const registro = await registrarUsuario(crearRegistroRequestDto(formulario));
+      let respuesta = registro;
+      let token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+      if (!token) {
+        respuesta = await iniciarSesionApi(crearLoginRequestDto(formulario));
+        token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+      }
+      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil || {
+        nombreCompleto: formulario.nombreCompleto,
+        correo: formulario.correo,
+        tipoCliente: formulario.tipoCliente
+      };
+      iniciarSesion(token, usuario);
+      setMensaje({ tipo: 'success', texto: 'Cuenta creada correctamente.' });
+      navegar('/catalogo');
+    } catch (error) {
+      setMensaje({ tipo: 'danger', texto: obtenerMensajeError(error) });
+    } finally {
+      setEstaCargando(false);
+    }
+  };
+
   return (
     <Container className="py-5">
       <Row className="justify-content-center">
@@ -48,7 +74,7 @@ const Login = () => {
               Iniciando sesión...
             </div>
           )}
-          <TarjetaLogin alLoginExitoso={manejarLoginExitoso} />
+          <TarjetaLogin alLoginExitoso={manejarLoginExitoso} alRegistrarExitoso={manejarRegistroExitoso} />
 
           <div className="text-center mt-3">
             <p className="text-muted small">

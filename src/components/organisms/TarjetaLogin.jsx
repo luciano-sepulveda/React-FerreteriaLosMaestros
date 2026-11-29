@@ -49,7 +49,7 @@ function TarjetaLogin(props) {
           />
         ) : (
           <FormularioRegistro
-            alRegistrarExitoso={props.alLoginExitoso}
+            alRegistrarExitoso={props.alRegistrarExitoso || props.alLoginExitoso}
             alIrALogin={() => setModo('login')}
           />
         )}

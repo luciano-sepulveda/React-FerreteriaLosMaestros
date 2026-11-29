@@ -73,6 +73,7 @@ function FormularioRegistro(props) {
         nombreCompleto: datos.nombreCompleto,
         rut: datos.rut,
         correo: datos.correo,
+        clave: datos.clave,
         telefono: datos.telefono,
         tipoCliente: datos.tipoCliente,
         razonSocial: datos.razonSocial,
