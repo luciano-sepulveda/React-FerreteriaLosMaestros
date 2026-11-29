@@ -19,7 +19,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       sessionStorage.removeItem('tokenAcceso');
       sessionStorage.removeItem('usuarioSesion');
-      if (window.location.pathname !== '/login') {
+      const esPedido = /\/pedidos(?:\/|$)/.test(error.config?.url || '');
+      if (!esPedido && window.location.pathname !== '/login') {
         window.location.assign('/login');
       }
     }
@@ -29,7 +30,17 @@ api.interceptors.response.use(
 
 export function obtenerMensajeError(error) {
   if (error.response) {
-    return error.response.data?.mensaje || error.response.data?.message || 'Ocurrió un error al procesar la solicitud.';
+    const datos = error.response.data;
+    if (typeof datos === 'string' && datos.trim()) return datos;
+    const mensaje = datos?.mensaje || datos?.message || datos?.error || datos?.detail;
+    if (typeof mensaje === 'string' && mensaje.trim()) return mensaje;
+    if (Array.isArray(datos?.errors) && datos.errors.length > 0) {
+      return datos.errors
+        .map((detalle) => typeof detalle === 'string' ? detalle : detalle.defaultMessage || detalle.message)
+        .filter(Boolean)
+        .join(' ');
+    }
+    return `Ocurrió un error al procesar la solicitud (${error.response.status}).`;
   }
   if (error.code === 'ECONNABORTED') {
     return 'La solicitud excedió el tiempo de espera. Inténtalo nuevamente.';

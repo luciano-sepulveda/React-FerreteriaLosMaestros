@@ -8,11 +8,38 @@ function obtenerStockDisponible(producto) {
   return Number.isFinite(stock) ? stock : 999;
 }
 
+function obtenerPrecioProducto(producto) {
+  const precio = Number(producto.precioVenta ?? producto.precio);
+  return Number.isFinite(precio) ? precio : 0;
+}
+
+function normalizarElementoCarrito(elemento) {
+  const productoOriginal = elemento.producto || elemento;
+  const id = Number(elemento.id ?? productoOriginal.id);
+  const precio = obtenerPrecioProducto(productoOriginal);
+  const cantidad = Number(elemento.cantidad);
+  const cantidadValida = Number.isFinite(cantidad) ? cantidad : 0;
+
+  return {
+    ...elemento,
+    id: Number.isFinite(id) ? id : productoOriginal.id,
+    cantidad: cantidadValida,
+    subtotal: cantidadValida * precio,
+    producto: {
+      ...productoOriginal,
+      id: Number.isFinite(id) ? id : productoOriginal.id,
+      stock: Number.isFinite(Number(productoOriginal.stock)) ? Number(productoOriginal.stock) : 0,
+      precio,
+      precioVenta: precio
+    }
+  };
+}
+
 export function CarritoProvider(props) {
   const [elementosCarrito, setElementosCarrito] = useState(() => {
     try {
       const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
-      return guardado ? JSON.parse(guardado) : [];
+      return guardado ? JSON.parse(guardado).map(normalizarElementoCarrito) : [];
     } catch {
       return [];
     }
@@ -30,6 +57,7 @@ export function CarritoProvider(props) {
     if (!producto || cantidad <= 0 || obtenerStockDisponible(producto) <= 0) return;
 
     setElementosCarrito((elementosPrevios) => {
+      const precioUnitario = obtenerPrecioProducto(producto);
       const indiceExistente = elementosPrevios.findIndex(
         (item) => item.producto.id === producto.id
       );
@@ -43,17 +71,19 @@ export function CarritoProvider(props) {
         const listaActualizada = [...elementosPrevios];
         listaActualizada[indiceExistente] = {
           ...itemActual,
+          id: Number(producto.id),
           cantidad: nuevaCantidad,
-          subtotal: nuevaCantidad * producto.precioVenta
+          subtotal: nuevaCantidad * precioUnitario
         };
         return listaActualizada;
       }
 
       const cantidadValida = Math.min(cantidad, obtenerStockDisponible(producto));
       const nuevoElemento = {
+        id: Number(producto.id),
         producto,
         cantidad: cantidadValida,
-        subtotal: cantidadValida * producto.precioVenta
+        subtotal: cantidadValida * precioUnitario
       };
       return [...elementosPrevios, nuevoElemento];
     });
@@ -68,6 +98,7 @@ export function CarritoProvider(props) {
     setElementosCarrito((elementosPrevios) =>
       elementosPrevios.map((item) => {
         if (item.producto.id === idProducto) {
+          const precioUnitario = obtenerPrecioProducto(item.producto);
           const cantidadAjustada = Math.min(
             nuevaCantidad,
             obtenerStockDisponible(item.producto)
@@ -75,7 +106,7 @@ export function CarritoProvider(props) {
           return {
             ...item,
             cantidad: cantidadAjustada,
-            subtotal: cantidadAjustada * item.producto.precioVenta
+            subtotal: cantidadAjustada * precioUnitario
           };
         }
         return item;

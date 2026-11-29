@@ -16,7 +16,7 @@ import { obtenerMensajeError } from '../services/api';
 const Carrito = () => {
   useTituloPagina('Carrito de Compras y Pedidos');
   const navegar = useNavigate();
-  const { usuarioActivo } = useSesion();
+  const { usuarioActivo, cerrarSesion } = useSesion();
 
   const {
     elementosCarrito,
@@ -38,6 +38,12 @@ const Carrito = () => {
   const costoDespacho = tipoEntrega === 'despacho' ? 4990 : 0;
   const totalConDespacho = totalPagar + costoDespacho;
 
+  const redirigirAInicioSesion = () => {
+    const aviso = 'Inicia sesión antes de pagar para continuar con tu compra.';
+    setMensajeAlerta(aviso);
+    navegar('/login', { state: { aviso } });
+  };
+
   const manejarIrACatalogo = () => {
     navegar('/catalogo');
   };
@@ -45,6 +51,10 @@ const Carrito = () => {
   const manejarProcederCompra = () => {
     if (elementosCarrito.length === 0) {
       setMensajeAlerta('Debes tener al menos un producto en el carrito para comprar.');
+      return;
+    }
+    if (!sessionStorage.getItem('tokenAcceso')) {
+      redirigirAInicioSesion();
       return;
     }
     setPasoActual('checkout');
@@ -84,13 +94,17 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const datosPedido = crearPedidoRequestDto(nuevaCotizacion.direccionEntrega, elementosCarrito);
-      const pedidoGuardado = await crearPedido({ ...nuevaCotizacion, ...datosPedido });
+      const datosPedido = crearPedidoRequestDto(
+        nuevaCotizacion.direccionEntrega || 'Retiro en tienda',
+        elementosCarrito
+      );
+      const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...nuevaCotizacion, ...pedidoGuardado, items: nuevaCotizacion.items });
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setMensajeError(obtenerMensajeError(error));
+      if (error.response?.status === 401) cerrarSesion();
       setPasoActual('error');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -100,6 +114,10 @@ const Carrito = () => {
 
   const manejarConfirmarCompra = async (datosComprador) => {
     if (estaEnviando) return;
+    if (!sessionStorage.getItem('tokenAcceso')) {
+      redirigirAInicioSesion();
+      return;
+    }
     const ordenGenerada = {
       ...datosComprador,
       folio: `PED-${Date.now().toString().slice(-6)}`,
@@ -113,14 +131,18 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const datosPedido = crearPedidoRequestDto(ordenGenerada.direccionEntrega, elementosCarrito);
-      const pedidoGuardado = await crearPedido({ ...ordenGenerada, ...datosPedido });
+      const direccionEntrega = tipoEntrega === 'despacho'
+        ? ordenGenerada.direccionEntrega
+        : 'Retiro en tienda';
+      const datosPedido = crearPedidoRequestDto(direccionEntrega, elementosCarrito);
+      const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setMensajeError(obtenerMensajeError(error));
+      if (error.response?.status === 401) cerrarSesion();
       setPasoActual('error');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {

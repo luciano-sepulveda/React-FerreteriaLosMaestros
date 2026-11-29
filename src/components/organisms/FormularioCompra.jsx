@@ -49,22 +49,25 @@ function FormularioCompra(props) {
 
     if (tipoEntrega === 'despacho') {
       const errorDireccion = validarRequerido(datos.direccionEntrega, 'Dirección de entrega');
-      if (errorDireccion) nuevosErrores.direccionEntrega = errorDireccion;
+      if (errorDireccion) {
+        nuevosErrores.direccionEntrega = errorDireccion;
+      } else if (datos.direccionEntrega.trim().length < 5) {
+        nuevosErrores.direccionEntrega = 'La dirección de entrega debe tener al menos 5 caracteres.';
+      }
     }
 
     setErrores(nuevosErrores);
     return Object.keys(nuevosErrores).length === 0;
   };
 
-  const manejarEnvio = (evento) => {
+  const manejarEnvio = async (evento) => {
     evento.preventDefault();
     if (!validarFormulario()) return;
 
     setProcesando(true);
-    setTimeout(() => {
-      setProcesando(false);
+    try {
       if (props.alConfirmarCompra) {
-        props.alConfirmarCompra({
+        await props.alConfirmarCompra({
           ...datos,
           tipoEntrega,
           totalPagar,
@@ -77,7 +80,9 @@ function FormularioCompra(props) {
           })
         });
       }
-    }, 400);
+    } finally {
+      setProcesando(false);
+    }
   };
 
   return (

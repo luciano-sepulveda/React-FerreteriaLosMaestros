@@ -8,14 +8,16 @@ import Etiqueta from '../atoms/Etiqueta';
 import Descuento from '../atoms/Descuento';
 import ControlCantidad from './ControlCantidad';
 import { obtenerEstadoStock } from '../../utils/stockUtils';
+import { formatearPrecio } from '../../utils/formatearPrecio';
 
 function TarjetaProducto(props) {
   const navegar = useNavigate();
   const [cantidad, setCantidad] = useState(1);
   const [agregadoReciente, setAgregadoReciente] = useState(false);
+  const precio = props.producto.precioVenta ?? props.producto.precio;
 
-  const estadoStock = obtenerEstadoStock(props.producto.stock, props.producto.stockMinimo);
-  const sinStock = props.producto.stock <= 0;
+  const estadoStock = obtenerEstadoStock(Number(props.producto.stock), Number(props.producto.stockMinimo));
+  const sinStock = Number(props.producto.stock) <= 0;
 
   const manejarAgregarCarrito = () => {
     if (props.alAgregarAlCarrito && !sinStock) {
@@ -43,7 +45,7 @@ function TarjetaProducto(props) {
           <Stock texto={estadoStock.texto} variante={estadoStock.variante} />
         </div>
 
-        <span className="text-muted small mb-1">{props.producto.categoria} · {props.producto.marca}</span>
+        <span className="text-muted small mb-1">{props.producto.categoria || ''} · {props.producto.marca || ''}</span>
         <Card.Title
           className="h6 fw-bold text-dark text-truncate cursor-puntero"
           title={props.producto.nombre}
@@ -62,10 +64,10 @@ function TarjetaProducto(props) {
             {props.producto.enOferta && <Descuento porcentaje={props.producto.porcentajeDescuento} />}
           </div>
           <div className="d-flex align-items-baseline gap-2">
-            <Precio valor={props.producto.precioVenta} />
+            <Precio valor={precio} />
             {props.producto.precioAnterior && (
               <span className="text-muted text-decoration-line-through small">
-                {new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(props.producto.precioAnterior)}
+                {formatearPrecio(props.producto.precioAnterior)}
               </span>
             )}
           </div>

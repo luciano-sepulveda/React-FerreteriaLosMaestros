@@ -2,12 +2,19 @@ import { useState } from 'react';
 import { Navbar as BsNavbar, Container, Nav, Form, Button } from 'react-bootstrap';
 import { NavLink, useNavigate } from 'react-router-dom';
 import useCarrito from '../../hooks/useCarrito';
+import useSesion from '../../hooks/useSesion';
 import Etiqueta from '../atoms/Etiqueta';
 
 const Navbar = () => {
   const [textoBusqueda, setTextoBusqueda] = useState('');
   const navegar = useNavigate();
   const { cantidadTotalArticulos } = useCarrito();
+  const { tokenAcceso, tieneRol } = useSesion();
+  const mostrarAdministracion = Boolean(
+    tokenAcceso &&
+    sessionStorage.getItem('tokenAcceso') &&
+    tieneRol(['ADMINISTRADOR', 'VENDEDOR'])
+  );
 
   const manejarBuscar = (evento) => {
     evento.preventDefault();
@@ -85,16 +92,18 @@ const Navbar = () => {
               )}
             </Button>
 
-            <Button
-              as={NavLink}
-              to="/admin"
-              variant="outline-light"
-              size="sm"
-              className="fw-semibold px-2"
-              title="Panel de Administración de Bodega"
-            >
-               Admin
-            </Button>
+            {mostrarAdministracion && (
+              <Button
+                as={NavLink}
+                to="/admin"
+                variant="outline-light"
+                size="sm"
+                className="fw-semibold px-2"
+                title="Panel de Administración de Bodega"
+              >
+                Administrador
+              </Button>
+            )}
 
             <Button
               as={NavLink}

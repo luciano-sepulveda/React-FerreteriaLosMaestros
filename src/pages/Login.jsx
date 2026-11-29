@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Container, Row, Col, Alert, Spinner } from 'react-bootstrap';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import TarjetaLogin from '../components/organisms/TarjetaLogin';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useSesion from '../hooks/useSesion';
@@ -11,6 +11,7 @@ import { obtenerMensajeError } from '../services/api';
 const Login = () => {
   useTituloPagina('Iniciar Sesión');
   const navegar = useNavigate();
+  const ubicacion = useLocation();
   const { iniciarSesion } = useSesion();
   const [estaCargando, setEstaCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
@@ -36,6 +37,7 @@ const Login = () => {
     <Container className="py-5">
       <Row className="justify-content-center">
         <Col xs={12} sm={10} md={8} lg={6} xl={5}>
+          {ubicacion.state?.aviso && <Alert variant="warning">{ubicacion.state.aviso}</Alert>}
           {mensaje.texto && <Alert variant={mensaje.tipo}>{mensaje.texto}</Alert>}
           {estaCargando && (
             <div className="text-center mb-3" role="status">
