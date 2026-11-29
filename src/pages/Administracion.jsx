@@ -15,10 +15,12 @@ import {
 import {
   listarUsuarios,
   crearUsuario,
-  actualizarUsuario
+  actualizarUsuario,
+  eliminarUsuario
 } from '../services/usuarioService';
 import {
-  listarPedidos
+  listarPedidos,
+  actualizarEstadoPedido
 } from '../services/pedidoService';
 import {
   contarPedidosPorTipo,
@@ -48,13 +50,14 @@ const Administracion = () => {
   useTituloPagina('Panel de Administración - Ferretería Los Maestros');
   const { tieneRol, estaValidandoSesion } = useSesion();
   const tieneAcceso = tieneRol(['ADMINISTRADOR', 'VENDEDOR']);
+  const esAdministrador = tieneRol(['ADMINISTRADOR']);
 
   const [productos, setProductos] = useState([]);
   const [solicitudes, setSolicitudes] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [categorias, setCategorias] = useState(() => listarCategorias());
   const [estaCargando, setEstaCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState('');
+  const [erroresCarga, setErroresCarga] = useState({});
   const [pestanaActiva, setPestanaActiva] = useState('dashboard');
 
   const [productoEditando, setProductoEditando] = useState(null);
@@ -73,16 +76,55 @@ const Administracion = () => {
   const [filtroTexto, setFiltroTexto] = useState('');
 
   const cargarDatos = useCallback(async () => {
-    const [listaProductos, listaUsuarios, listaPedidos] = await Promise.all([
+    const [resultadoProductos, resultadoUsuarios] = await Promise.allSettled([
       listarProductos(),
-      listarUsuarios(),
-      listarPedidos()
+      esAdministrador ? listarUsuarios() : Promise.resolve([])
     ]);
-    setProductos(Array.isArray(listaProductos) ? listaProductos : listaProductos.content || []);
-    setUsuarios(Array.isArray(listaUsuarios) ? listaUsuarios : listaUsuarios.content || []);
-    setSolicitudes(Array.isArray(listaPedidos) ? listaPedidos : listaPedidos.content || []);
-    setCategorias(listarCategorias());
-  }, []);
+    const listaProductos = resultadoProductos.status === 'fulfilled'
+      ? Array.isArray(resultadoProductos.value)
+        ? resultadoProductos.value
+        : resultadoProductos.value?.content || []
+      : [];
+    const listaUsuarios = resultadoUsuarios.status === 'fulfilled'
+      ? Array.isArray(resultadoUsuarios.value)
+        ? resultadoUsuarios.value
+        : resultadoUsuarios.value?.content || []
+      : [];
+    const [resultadoPedidos] = await Promise.allSettled([listarPedidos(listaUsuarios)]);
+    const errores = {};
+
+    if (resultadoProductos.status === 'rejected') {
+      errores.productos = obtenerMensajeError(resultadoProductos.reason);
+    }
+    if (esAdministrador && resultadoUsuarios.status === 'rejected') {
+      errores.usuarios = obtenerMensajeError(resultadoUsuarios.reason);
+    }
+    if (resultadoPedidos.status === 'rejected') {
+      errores.pedidos = obtenerMensajeError(resultadoPedidos.reason);
+    }
+
+    setProductos(listaProductos);
+    setUsuarios(esAdministrador ? listaUsuarios : []);
+    setSolicitudes(resultadoPedidos.status === 'fulfilled'
+      ? Array.isArray(resultadoPedidos.value)
+        ? resultadoPedidos.value
+        : resultadoPedidos.value?.content || []
+      : []);
+    const categoriasDisponibles = [
+      ...listarCategorias(),
+      ...listaProductos.map((producto) => producto.categoria).filter(Boolean)
+    ];
+    setCategorias(categoriasDisponibles.reduce((resultado, categoria) => {
+      const nombre = String(categoria).trim();
+      if (nombre && !resultado.some((existente) =>
+        existente.toLocaleLowerCase('es-CL') === nombre.toLocaleLowerCase('es-CL')
+      )) {
+        resultado.push(nombre);
+      }
+      return resultado;
+    }, []));
+    setErroresCarga(errores);
+  }, [esAdministrador]);
 
   useEffect(() => {
     if (estaValidandoSesion || !tieneAcceso) return undefined;
@@ -90,7 +132,12 @@ const Administracion = () => {
     Promise.resolve()
       .then(() => cargarDatos())
       .catch((error) => {
-        if (vigente) setErrorCarga(obtenerMensajeError(error));
+        if (vigente) {
+          setErroresCarga((actual) => ({
+            ...actual,
+            panel: obtenerMensajeError(error)
+          }));
+        }
       })
       .finally(() => {
         if (vigente) setEstaCargando(false);
@@ -103,6 +150,28 @@ const Administracion = () => {
   const mostrarAlerta = (tipo, texto) => {
     setMensaje({ tipo, texto });
     setTimeout(() => setMensaje({ tipo: '', texto: '' }), 4000);
+  };
+
+  const manejarEliminarUsuario = async (usuario) => {
+    if (!esAdministrador) return;
+    if (!window.confirm(`¿Estás seguro de que deseas eliminar a "${usuario.nombreCompleto}"?`)) return;
+    try {
+      await eliminarUsuario(usuario.id);
+      mostrarAlerta('success', `Usuario "${usuario.nombreCompleto}" eliminado.`);
+      await cargarDatos();
+    } catch (error) {
+      mostrarAlerta('danger', obtenerMensajeError(error));
+    }
+  };
+
+  const manejarCambiarEstadoPedido = async (pedido, estado) => {
+    try {
+      await actualizarEstadoPedido(pedido.id, estado);
+      mostrarAlerta('success', `El pedido ${pedido.folio} cambió a ${estado}.`);
+      await cargarDatos();
+    } catch (error) {
+      mostrarAlerta('danger', obtenerMensajeError(error));
+    }
   };
 
   const manejarGuardarProducto = async (datosProducto) => {
@@ -124,10 +193,11 @@ const Administracion = () => {
   };
 
   const manejarEliminarProducto = async (id, nombre) => {
-    if (window.confirm(`¿Estás seguro de que deseas eliminar el producto "${nombre}"?`)) {
+    if (!esAdministrador) return;
+    if (window.confirm(`¿Estás seguro de que deseas desactivar el producto "${nombre}"?`)) {
       try {
         await eliminarProducto(id);
-        mostrarAlerta('info', `Producto "${nombre}" eliminado del catálogo.`);
+        mostrarAlerta('info', `Producto "${nombre}" desactivado.`);
         await cargarDatos();
       } catch (error) {
         mostrarAlerta('danger', obtenerMensajeError(error));
@@ -196,7 +266,7 @@ const Administracion = () => {
   );
 
   const totalUnidades = productos.reduce((acc, p) => acc + (p.stock || 0), 0);
-  const usuarioAdministrador = usuarios.find((u) => u.rol === 'Administrador Bodega') || usuarios[0];
+  const usuarioAdministrador = usuarios.find((usuario) => usuario.rol === 'ADMINISTRADOR');
 
   const pedidosHistorialUsuario = usuarioHistorial
     ? solicitudes.filter((pedido) => (pedido.correo || '').toLowerCase() === (usuarioHistorial.correo || '').toLowerCase())
@@ -205,7 +275,7 @@ const Administracion = () => {
   if (estaValidandoSesion) {
     return <Container className="py-5 text-center"><Spinner animation="border" role="status" /><p className="mt-2">Validando sesión...</p></Container>;
   }
-  if (!tieneAcceso) return <Navigate to="/login" replace />;
+  if (!tieneAcceso) return <Navigate to="/" replace />;
   if (estaCargando) {
     return <Container className="py-5 text-center"><Spinner animation="border" role="status" /><p className="mt-2">Cargando administración...</p></Container>;
   }
@@ -253,7 +323,11 @@ const Administracion = () => {
           {mensaje.texto}
         </Alert>
       )}
-      {errorCarga && <Alert variant="danger">{errorCarga}</Alert>}
+      {Object.entries(erroresCarga).map(([recurso, error]) => (
+        <Alert key={recurso} variant="danger">
+          Error al cargar {recurso}: {error}
+        </Alert>
+      ))}
 
       <Tab.Container activeKey={pestanaActiva} onSelect={(k) => setPestanaActiva(k)}>
         <Nav variant="tabs" className="mb-4">
@@ -282,11 +356,13 @@ const Administracion = () => {
                Categorías ({categorias.length})
             </Nav.Link>
           </Nav.Item>
-          <Nav.Item>
-            <Nav.Link eventKey="usuarios" className="fw-semibold text-dark">
-              👥 Usuarios ({usuarios.length})
-            </Nav.Link>
-          </Nav.Item>
+          {esAdministrador && (
+            <Nav.Item>
+              <Nav.Link eventKey="usuarios" className="fw-semibold text-dark">
+                👥 Usuarios ({usuarios.length})
+              </Nav.Link>
+            </Nav.Item>
+          )}
           <Nav.Item>
             <Nav.Link eventKey="reportes" className="fw-semibold text-dark">
                Reportes
@@ -319,6 +395,7 @@ const Administracion = () => {
               <div className="mb-4">
                 <FormularioProducto
                   productoAEditar={productoEditando}
+                  categorias={categorias}
                   alGuardar={manejarGuardarProducto}
                   alCancelar={() => {
                     setMostrarFormularioProducto(false);
@@ -342,6 +419,7 @@ const Administracion = () => {
                 window.scrollTo({ top: 120, behavior: 'smooth' });
               }}
               alEliminarProducto={manejarEliminarProducto}
+              puedeEliminar={esAdministrador}
             />
           </Tab.Pane>
 
@@ -358,6 +436,7 @@ const Administracion = () => {
               pedidoDetalle={pedidoDetalle}
               alVerDetalle={(pedido) => setPedidoDetalle(pedido)}
               alVolverSolicitudes={() => setPedidoDetalle(null)}
+              alCambiarEstado={manejarCambiarEstadoPedido}
             />
           </Tab.Pane>
 
@@ -382,7 +461,8 @@ const Administracion = () => {
             />
           </Tab.Pane>
 
-          <Tab.Pane eventKey="usuarios">
+          {esAdministrador && (
+            <Tab.Pane eventKey="usuarios">
             <PanelUsuarios
               usuarios={usuarios}
               mostrarFormularioUsuario={mostrarFormularioUsuario}
@@ -394,6 +474,7 @@ const Administracion = () => {
                 setMostrarFormularioUsuario(true);
               }}
               alGuardarUsuario={manejarGuardarUsuario}
+              alEliminarUsuario={manejarEliminarUsuario}
               alCancelarUsuario={() => {
                 setMostrarFormularioUsuario(false);
                 setUsuarioEditando(null);
@@ -409,7 +490,8 @@ const Administracion = () => {
                 setPestanaActiva('solicitudes');
               }}
             />
-          </Tab.Pane>
+            </Tab.Pane>
+          )}
 
           <Tab.Pane eventKey="reportes">
             <PanelReportes

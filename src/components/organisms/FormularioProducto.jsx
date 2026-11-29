@@ -13,9 +13,10 @@ function FormularioProducto(props) {
     marca: p?.marca || '',
     unidad: p?.unidad || 'Unidad',
     precioCompra: p?.precioCompra || '',
-    precioVenta: p?.precioVenta || '',
-    stock: p?.stock || '',
-    stockMinimo: p?.stockMinimo || '10',
+    precioVenta: p?.precioVenta ?? p?.precio ?? '',
+    stock: p?.stock ?? '',
+    stockMinimo: p?.stockMinimo ?? '5',
+    imagenUrl: p?.imagenUrl || '',
     descripcion: p?.descripcion || ''
   });
 
@@ -40,7 +41,6 @@ function FormularioProducto(props) {
     const nuevosErrores = {};
     if (!datos.codigo.trim()) nuevosErrores.codigo = 'El código es obligatorio (ej: MAT-003).';
     if (!datos.nombre.trim()) nuevosErrores.nombre = 'El nombre es obligatorio.';
-    if (!datos.marca.trim()) nuevosErrores.marca = 'La marca es obligatoria.';
     if (!datos.precioVenta || Number(datos.precioVenta) <= 0) {
       nuevosErrores.precioVenta = 'Ingresa un precio de venta válido mayor a 0.';
     }
@@ -62,7 +62,7 @@ function FormularioProducto(props) {
         precioCompra: Number(datos.precioCompra) || 0,
         precioVenta: Number(datos.precioVenta),
         stock: Number(datos.stock),
-        stockMinimo: Number(datos.stockMinimo) || 5
+        stockMinimo: datos.stockMinimo === '' ? 5 : Number(datos.stockMinimo)
       });
     }
   };
@@ -108,7 +108,7 @@ function FormularioProducto(props) {
               onChange={(e) => manejarCambio('categoria', e.target.value)}
               className="py-2"
             >
-              {CATEGORIAS.map((cat) => (
+              {(props.categorias?.length ? props.categorias : CATEGORIAS).map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -126,7 +126,7 @@ function FormularioProducto(props) {
         </Col>
         <Col md={4}>
           <CampoFormulario
-            etiqueta="Marca *"
+            etiqueta="Marca"
             marcador="Ej: Volcán, Stanley, Arauco"
             valor={datos.marca}
             alCambiar={(e) => manejarCambio('marca', e.target.value)}
@@ -174,6 +174,14 @@ function FormularioProducto(props) {
           />
         </Col>
       </Row>
+
+      <CampoFormulario
+        tipo="url"
+        etiqueta="URL de Imagen"
+        marcador="https://..."
+        valor={datos.imagenUrl}
+        alCambiar={(e) => manejarCambio('imagenUrl', e.target.value)}
+      />
 
       <Form.Group className="mb-4">
         <Form.Label className="fw-semibold small">Descripción Técnica y Usos</Form.Label>

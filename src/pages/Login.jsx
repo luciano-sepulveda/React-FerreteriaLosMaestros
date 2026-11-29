@@ -25,7 +25,10 @@ const Login = () => {
       const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil;
       iniciarSesion(token, usuario || { correo: formulario.correo });
       setMensaje({ tipo: 'success', texto: 'Sesión iniciada correctamente.' });
-      navegar('/catalogo');
+      const rol = String(usuario?.rolNombre || usuario?.rol || usuario?.role || '')
+        .toUpperCase()
+        .replace(/^ROLE_/, '');
+      navegar(rol === 'ADMINISTRADOR' || rol === 'VENDEDOR' ? '/admin' : '/catalogo');
     } catch (error) {
       setMensaje({ tipo: 'danger', texto: obtenerMensajeError(error) });
     } finally {

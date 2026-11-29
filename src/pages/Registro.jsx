@@ -110,11 +110,11 @@ const Registro = () => {
                 )}
                 <Form.Group className="mb-4">
                   <Form.Label>Contraseña *</Form.Label>
-                  <Form.Control name="clave" type="password" autoComplete="new-password" minLength={6} value={formulario.clave} onChange={manejarCambio} required />
+                  <Form.Control name="clave" type="password" autoComplete="new-password" minLength={8} maxLength={72} value={formulario.clave} onChange={manejarCambio} required />
                 </Form.Group>
                 <Form.Group className="mb-4">
                   <Form.Label>Confirmar Contraseña *</Form.Label>
-                  <Form.Control name="confirmarClave" type="password" autoComplete="new-password" minLength={6} value={formulario.confirmarClave} onChange={manejarCambio} required />
+                  <Form.Control name="confirmarClave" type="password" autoComplete="new-password" minLength={8} maxLength={72} value={formulario.confirmarClave} onChange={manejarCambio} required />
                 </Form.Group>
                 <Button type="submit" variant="warning" className="w-100 fw-bold" disabled={estaCargando}>
                   {estaCargando ? <><Spinner size="sm" animation="border" className="me-2" />Creando cuenta...</> : 'Crear Cuenta'}

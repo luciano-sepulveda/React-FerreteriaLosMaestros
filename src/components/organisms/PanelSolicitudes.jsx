@@ -20,6 +20,7 @@ function PanelSolicitudes(props) {
         <TablaPedidos
           pedidos={solicitudes}
           alVerDetalle={props.alVerDetalle}
+          alCambiarEstado={props.alCambiarEstado}
         />
       )}
     </div>

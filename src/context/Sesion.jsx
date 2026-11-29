@@ -75,13 +75,21 @@ export function SesionProvider(props) {
 
   const tieneRol = useCallback((rolesPermitidos) => {
     if (!usuarioSesion) return false;
-    const rolesUsuario = Array.isArray(usuarioSesion.roles)
-      ? usuarioSesion.roles.map((rol) => typeof rol === 'string' ? rol : rol.authority || rol.nombre)
-      : [usuarioSesion.rol || usuarioSesion.role];
+    const rolesUsuario = [
+      ...(Array.isArray(usuarioSesion.roles)
+        ? usuarioSesion.roles.map((rol) =>
+          typeof rol === 'string' ? rol : rol?.authority || rol?.nombre
+        )
+        : []),
+      usuarioSesion.rol,
+      usuarioSesion.role,
+      usuarioSesion.rolNombre
+    ];
+    const normalizarRol = (rol) => String(rol).toUpperCase().replace(/^ROLE_/, '');
     const rolesNormalizados = rolesUsuario
       .filter(Boolean)
-      .map((rol) => rol.toUpperCase().replace(/^ROLE_/, ''));
-    return rolesPermitidos.some((rol) => rolesNormalizados.includes(rol.toUpperCase()));
+      .map(normalizarRol);
+    return rolesPermitidos.some((rol) => rolesNormalizados.includes(normalizarRol(rol)));
   }, [usuarioSesion]);
 
   return (

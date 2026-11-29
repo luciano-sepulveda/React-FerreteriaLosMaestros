@@ -47,7 +47,7 @@ function TablaInventario(props) {
                 key={item.id}
                 producto={item}
                 alEditar={props.alEditarProducto}
-                alEliminar={props.alEliminarProducto}
+                alEliminar={props.puedeEliminar ? props.alEliminarProducto : undefined}
               />
             ))}
           </tbody>

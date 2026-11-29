@@ -1,20 +1,41 @@
-import { useState } from 'react';
-import { Card, Form, Row, Col } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Alert, Card, Form, Row, Col } from 'react-bootstrap';
 import CampoFormulario from '../molecules/CampoFormulario';
 import Boton from '../atoms/Boton';
-import { validarRequerido, validarCorreo, validarRut } from '../../utils/validaciones';
+import { listarRoles } from '../../services/rolService';
+import { obtenerMensajeError } from '../../services/api';
+import { validarRequerido, validarCorreo } from '../../utils/validaciones';
 
 function FormularioUsuario(props) {
   const [datos, setDatos] = useState({
     nombreCompleto: props.usuarioAEditar?.nombreCompleto || '',
-    rut: props.usuarioAEditar?.rut || '',
     correo: props.usuarioAEditar?.correo || '',
-    telefono: props.usuarioAEditar?.telefono || '',
-    rol: props.usuarioAEditar?.rol || 'Particular',
-    razonSocial: props.usuarioAEditar?.razonSocial || ''
+    clave: '',
+    rolId: props.usuarioAEditar?.rolId ? String(props.usuarioAEditar.rolId) : '',
+    activo: props.usuarioAEditar?.activo !== false
   });
-
+  const [roles, setRoles] = useState([]);
+  const [errorRoles, setErrorRoles] = useState('');
   const [errores, setErrores] = useState({});
+
+  useEffect(() => {
+    let vigente = true;
+    listarRoles()
+      .then((lista) => {
+        if (!vigente) return;
+        setRoles(lista);
+        if (!props.usuarioAEditar?.rolId) {
+          const rolCliente = lista.find((rol) => rol.nombre === 'CLIENTE');
+          if (rolCliente) setDatos((actual) => ({ ...actual, rolId: String(rolCliente.id) }));
+        }
+      })
+      .catch((error) => {
+        if (vigente) setErrorRoles(obtenerMensajeError(error));
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [props.usuarioAEditar]);
 
   const manejarCambio = (campo, valor) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }));
@@ -25,32 +46,26 @@ function FormularioUsuario(props) {
 
   const validar = () => {
     const nuevosErrores = {};
-
-    const errorNombre = validarRequerido(datos.nombreCompleto, 'Nombre completo');
-    if (errorNombre) nuevosErrores.nombreCompleto = errorNombre;
-
-    const errorRut = validarRut(datos.rut);
-    if (errorRut) nuevosErrores.rut = errorRut;
-
+    const errorNombre = validarRequerido(datos.nombreCompleto, 'Nombre');
     const errorCorreo = validarCorreo(datos.correo);
+
+    if (errorNombre) nuevosErrores.nombreCompleto = errorNombre;
     if (errorCorreo) nuevosErrores.correo = errorCorreo;
-
-    const errorTelefono = validarRequerido(datos.telefono, 'Teléfono');
-    if (errorTelefono) nuevosErrores.telefono = errorTelefono;
-
-    if (datos.rol.includes('Contratista') && !datos.razonSocial.trim()) {
-      nuevosErrores.razonSocial = 'Razón Social es obligatoria para contratistas.';
+    if (!props.usuarioAEditar && !datos.clave) {
+      nuevosErrores.clave = 'La contraseña es obligatoria.';
+    } else if (datos.clave && datos.clave.length < 8) {
+      nuevosErrores.clave = 'La contraseña debe tener al menos 8 caracteres.';
     }
+    if (!datos.rolId) nuevosErrores.rolId = 'Selecciona un rol.';
 
     setErrores(nuevosErrores);
     return Object.keys(nuevosErrores).length === 0;
   };
 
-  const manejarEnvio = (e) => {
-    e.preventDefault();
-    if (!validar()) return;
-    if (props.alGuardar) {
-      props.alGuardar(datos);
+  const manejarEnvio = (evento) => {
+    evento.preventDefault();
+    if (validar() && props.alGuardar) {
+      props.alGuardar({ ...datos, rolId: Number(datos.rolId) });
     }
   };
 
@@ -62,6 +77,7 @@ function FormularioUsuario(props) {
         </h5>
       </Card.Header>
       <Card.Body className="p-4">
+        {errorRoles && <Alert variant="danger">{errorRoles}</Alert>}
         <Form onSubmit={manejarEnvio}>
           <Row>
             <Col md={6}>
@@ -69,40 +85,18 @@ function FormularioUsuario(props) {
                 etiqueta="Nombre Completo *"
                 marcador="Ej: Juan Pérez Morales"
                 valor={datos.nombreCompleto}
-                alCambiar={(e) => manejarCambio('nombreCompleto', e.target.value)}
+                alCambiar={(evento) => manejarCambio('nombreCompleto', evento.target.value)}
                 error={errores.nombreCompleto}
               />
             </Col>
-            <Col md={6}>
-              <CampoFormulario
-                etiqueta="RUT *"
-                marcador="Ej: 12.345.678-9"
-                valor={datos.rut}
-                alCambiar={(e) => manejarCambio('rut', e.target.value)}
-                error={errores.rut}
-              />
-            </Col>
-          </Row>
-
-          <Row>
             <Col md={6}>
               <CampoFormulario
                 tipo="email"
                 etiqueta="Correo Electrónico *"
                 marcador="Ej: contacto@empresa.cl"
                 valor={datos.correo}
-                alCambiar={(e) => manejarCambio('correo', e.target.value)}
+                alCambiar={(evento) => manejarCambio('correo', evento.target.value)}
                 error={errores.correo}
-              />
-            </Col>
-            <Col md={6}>
-              <CampoFormulario
-                tipo="tel"
-                etiqueta="Teléfono *"
-                marcador="Ej: +56 9 1234 5678"
-                valor={datos.telefono}
-                alCambiar={(e) => manejarCambio('telefono', e.target.value)}
-                error={errores.telefono}
               />
             </Col>
           </Row>
@@ -110,30 +104,50 @@ function FormularioUsuario(props) {
           <Row>
             <Col md={6}>
               <Form.Group className="mb-3">
-                <Form.Label className="fw-semibold small">Rol en el Sistema *</Form.Label>
-                <Form.Select
-                  value={datos.rol}
-                  onChange={(e) => manejarCambio('rol', e.target.value)}
-                  className="py-2"
-                >
-                  <option value="Administrador Bodega">Administrador Bodega</option>
-                  <option value="Contratista (Crédito)">Contratista (Crédito)</option>
-                  <option value="Contratista">Contratista</option>
-                  <option value="Particular">Particular</option>
-                </Form.Select>
+                <Form.Label className="fw-semibold small">
+                  Contraseña {props.usuarioAEditar ? '(opcional al editar)' : '*'}
+                </Form.Label>
+                <Form.Control
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={72}
+                  required={!props.usuarioAEditar}
+                  value={datos.clave}
+                  onChange={(evento) => manejarCambio('clave', evento.target.value)}
+                  isInvalid={Boolean(errores.clave)}
+                />
+                <Form.Control.Feedback type="invalid">{errores.clave}</Form.Control.Feedback>
               </Form.Group>
             </Col>
             <Col md={6}>
-              <CampoFormulario
-                etiqueta="Razón Social"
-                marcador="Ej: Constructora Elqui SpA"
-                valor={datos.razonSocial}
-                alCambiar={(e) => manejarCambio('razonSocial', e.target.value)}
-                error={errores.razonSocial}
-                ayuda="Obligatorio para empresas y contratistas"
-              />
+              <Form.Group className="mb-3">
+                <Form.Label className="fw-semibold small">Rol en el Sistema *</Form.Label>
+                <Form.Select
+                  value={datos.rolId}
+                  onChange={(evento) => manejarCambio('rolId', evento.target.value)}
+                  className="py-2"
+                  isInvalid={Boolean(errores.rolId)}
+                  disabled={roles.length === 0}
+                >
+                  <option value="">Seleccionar rol</option>
+                  {roles.map((rol) => (
+                    <option key={rol.id} value={rol.id}>{rol.nombre}</option>
+                  ))}
+                </Form.Select>
+                <Form.Control.Feedback type="invalid">{errores.rolId}</Form.Control.Feedback>
+              </Form.Group>
             </Col>
           </Row>
+
+          <Form.Group className="mb-3">
+            <Form.Check
+              type="checkbox"
+              label="Usuario activo"
+              checked={datos.activo}
+              onChange={(evento) => manejarCambio('activo', evento.target.checked)}
+            />
+          </Form.Group>
 
           <div className="d-flex justify-content-end gap-2 mt-4">
             <Boton

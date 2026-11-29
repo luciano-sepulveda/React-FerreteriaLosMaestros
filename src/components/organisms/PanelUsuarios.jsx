@@ -25,6 +25,7 @@ function PanelUsuarios(props) {
 
       {props.mostrarFormularioUsuario && (
         <FormularioUsuario
+          key={props.usuarioEditando?.id || 'nuevo'}
           usuarioAEditar={props.usuarioEditando}
           alGuardar={props.alGuardarUsuario}
           alCancelar={props.alCancelarUsuario}
@@ -55,6 +56,7 @@ function PanelUsuarios(props) {
           usuarios={usuarios}
           alEditarUsuario={props.alEditarUsuario}
           alVerHistorial={props.alVerHistorial}
+          alEliminarUsuario={props.alEliminarUsuario}
         />
       )}
     </div>

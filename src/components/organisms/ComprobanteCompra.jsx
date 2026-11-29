@@ -100,10 +100,10 @@ function ComprobanteCompra(props) {
             </thead>
             <tbody>
               {props.orden.items && props.orden.items.map((item) => (
-                <tr key={item.producto?.id || item.codigo}>
+                <tr key={item.producto?.id || item.id || item.codigo}>
                   <td>
                     <Etiqueta variante="light" claseAdicional="border">
-                      {item.producto?.codigo || item.codigo}
+                      {item.producto?.codigo || item.codigo || item.id}
                     </Etiqueta>
                   </td>
                   <td>
@@ -113,7 +113,7 @@ function ComprobanteCompra(props) {
                     </span>
                   </td>
                   <td className="text-center fw-bold">{item.cantidad}</td>
-                  <td className="text-end">{formatearPrecio(item.producto?.precioVenta || item.precioVenta || 0)}</td>
+                  <td className="text-end">{formatearPrecio(item.producto?.precioVenta || item.precioVenta || item.precio || 0)}</td>
                   <td className="text-end fw-bold text-dark">{formatearPrecio(item.subtotal)}</td>
                 </tr>
               ))}

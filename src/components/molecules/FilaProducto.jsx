@@ -31,13 +31,15 @@ function FilaProducto(props) {
             alHacerClic={() => props.alEditar && props.alEditar(props.producto)}
             texto="✏️"
           />
-          <Boton
-            variante="outline-danger"
-            tamano="sm"
-            claseAdicional="py-1 px-2 w-auto"
-            alHacerClic={() => props.alEliminar && props.alEliminar(props.producto.id, props.producto.nombre)}
-            texto="🗑️"
-          />
+          {props.alEliminar && (
+            <Boton
+              variante="outline-danger"
+              tamano="sm"
+              claseAdicional="py-1 px-2 w-auto"
+              alHacerClic={() => props.alEliminar(props.producto.id, props.producto.nombre)}
+              texto="Desactivar"
+            />
+          )}
         </div>
       </td>
     </tr>

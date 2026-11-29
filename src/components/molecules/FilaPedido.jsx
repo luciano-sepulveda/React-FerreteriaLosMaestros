@@ -1,6 +1,15 @@
 import Boton from '../atoms/Boton';
 import Etiqueta from '../atoms/Etiqueta';
 import { formatearPrecio } from '../../utils/formatearPrecio';
+import { Form } from 'react-bootstrap';
+
+const estadosPedido = [
+  'PENDIENTE',
+  'CONFIRMADO',
+  'EN_PREPARACION',
+  'ENTREGADO',
+  'CANCELADO'
+];
 
 function FilaPedido(props) {
   return (
@@ -18,9 +27,22 @@ function FilaPedido(props) {
       <td>{props.pedido.tipoEntrega}</td>
       <td className="text-end fw-bold">{formatearPrecio(props.pedido.totalPagar)}</td>
       <td className="text-center">
-        <Etiqueta variante="warning" claseAdicional="text-dark">
-          {props.pedido.estado || 'En preparación'}
-        </Etiqueta>
+        {props.alCambiarEstado ? (
+          <Form.Select
+            size="sm"
+            value={props.pedido.estado || 'PENDIENTE'}
+            onChange={(evento) => props.alCambiarEstado(props.pedido, evento.target.value)}
+            aria-label={`Cambiar estado del pedido ${props.pedido.folio}`}
+          >
+            {estadosPedido.map((estado) => (
+              <option key={estado} value={estado}>{estado}</option>
+            ))}
+          </Form.Select>
+        ) : (
+          <Etiqueta variante="warning" claseAdicional="text-dark">
+            {props.pedido.estado || 'PENDIENTE'}
+          </Etiqueta>
+        )}
       </td>
       {props.alVerDetalle && (
         <td className="text-center">

@@ -1,10 +1,9 @@
 export function crearUsuarioRequestDto(formulario) {
   return {
-    nombreCompleto: formulario.nombreCompleto,
-    rut: formulario.rut,
+    nombre: formulario.nombreCompleto || formulario.nombre,
     correo: formulario.correo,
-    telefono: formulario.telefono,
-    rol: formulario.rol,
-    razonSocial: formulario.razonSocial
+    clave: formulario.clave || undefined,
+    rolId: Number(formulario.rolId),
+    activo: formulario.activo !== false
   };
 }

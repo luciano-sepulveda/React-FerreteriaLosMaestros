@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Container, Spinner } from 'react-bootstrap';
 import LayoutPrincipal from './components/templates/LayoutPrincipal';
 import Inicio from './pages/Inicio';
 import Catalogo from './pages/Catalogo';
@@ -15,6 +16,22 @@ import Administracion from './pages/Administracion';
 import NoEncontrada from './pages/NoEncontrada';
 import { CarritoProvider } from './context/Carrito';
 import { SesionProvider } from './context/Sesion';
+import useSesion from './hooks/useSesion';
+
+function RutaProtegida(props) {
+  const { tokenAcceso, usuarioSesion, estaValidandoSesion, tieneRol } = useSesion();
+
+  if (estaValidandoSesion) {
+    return (
+      <Container className="py-5 text-center">
+        <Spinner animation="border" role="status" />
+      </Container>
+    );
+  }
+  if (!tokenAcceso || !usuarioSesion) return <Navigate to="/login" replace />;
+  if (!tieneRol(props.rolesPermitidos)) return <Navigate to="/" replace />;
+  return props.children;
+}
 
 const App = () => {
   return (
@@ -34,8 +51,22 @@ const App = () => {
               <Route path="/contacto" element={<Contacto />} />
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:id" element={<DetalleBlog />} />
-              <Route path="/administracion" element={<Administracion />} />
-              <Route path="/admin" element={<Administracion />} />
+              <Route
+                path="/administracion"
+                element={
+                  <RutaProtegida rolesPermitidos={['ADMINISTRADOR', 'VENDEDOR']}>
+                    <Administracion />
+                  </RutaProtegida>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RutaProtegida rolesPermitidos={['ADMINISTRADOR', 'VENDEDOR']}>
+                    <Administracion />
+                  </RutaProtegida>
+                }
+              />
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Registro />} />
               <Route path="*" element={<NoEncontrada />} />

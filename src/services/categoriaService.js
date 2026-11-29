@@ -1,5 +1,6 @@
 import { CATEGORIAS } from '../data/productos';
 import { listarProductos, actualizarProducto } from './productoService';
+import { crearProductoRequestDto } from '../dto/producto.dto';
 
 const CLAVE = 'ferreteria_categorias';
 
@@ -62,7 +63,10 @@ export async function actualizarCategoria(nombreActual, nombreNuevo) {
   await Promise.all(
     productos
       .filter((producto) => producto.categoria === nombreActualLimpio)
-      .map((producto) => actualizarProducto(producto.id, { ...producto, categoria: nombreNuevoLimpio }))
+      .map((producto) => actualizarProducto(
+        producto.id,
+        crearProductoRequestDto({ ...producto, categoria: nombreNuevoLimpio })
+      ))
   );
   const nuevaLista = lista.map((cat) => (cat === nombreActualLimpio ? nombreNuevoLimpio : cat));
   guardar(nuevaLista);

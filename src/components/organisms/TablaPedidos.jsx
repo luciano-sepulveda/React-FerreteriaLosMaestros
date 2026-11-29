@@ -37,6 +37,7 @@ function TablaPedidos(props) {
               key={pedido.folio}
               pedido={pedido}
               alVerDetalle={props.alVerDetalle}
+              alCambiarEstado={props.alCambiarEstado}
             />
           ))}
         </tbody>

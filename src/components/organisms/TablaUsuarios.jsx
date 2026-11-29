@@ -10,11 +10,8 @@ function TablaUsuarios(props) {
         <thead className="table-light">
           <tr>
             <th>Nombre</th>
-            <th>RUT</th>
             <th>Correo</th>
-            <th>Teléfono</th>
-            <th>Perfil</th>
-            <th>Razón Social</th>
+            <th>Rol</th>
             <th className="text-center">Acciones</th>
           </tr>
         </thead>
@@ -25,6 +22,7 @@ function TablaUsuarios(props) {
               usuario={usr}
               alEditar={props.alEditarUsuario}
               alVerHistorial={props.alVerHistorial}
+              alEliminar={props.alEliminarUsuario}
             />
           ))}
         </tbody>

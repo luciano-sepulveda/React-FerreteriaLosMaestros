@@ -1,12 +1,8 @@
 export function crearRegistroRequestDto(formulario) {
   return {
-    nombreCompleto: formulario.nombreCompleto,
-    rut: formulario.rut,
+    nombre: formulario.nombreCompleto,
     correo: formulario.correo,
-    telefono: formulario.telefono,
-    clave: formulario.clave,
-    tipoCliente: formulario.tipoCliente,
-    razonSocial: formulario.razonSocial
+    clave: formulario.clave
   };
 }
 
