@@ -101,10 +101,8 @@ const Carrito = () => {
     try {
       setEstaEnviando(true);
       const datosPedido = crearPedidoRequestDto(
-        nuevaCotizacion.direccionEntrega,
+        nuevaCotizacion,
         elementosCarrito,
-        nuevaCotizacion.tipoCliente,
-        nuevaCotizacion.observaciones,
         nuevaCotizacion.tipoEntrega
       );
       const pedidoGuardado = await crearPedido(datosPedido);
@@ -137,13 +135,7 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const datosPedido = crearPedidoRequestDto(
-        ordenGenerada.direccionEntrega,
-        elementosCarrito,
-        ordenGenerada.tipoCliente,
-        ordenGenerada.observaciones,
-        tipoEntrega
-      );
+      const datosPedido = crearPedidoRequestDto(ordenGenerada, elementosCarrito, tipoEntrega);
       const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
