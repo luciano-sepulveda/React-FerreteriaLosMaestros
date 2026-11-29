@@ -15,7 +15,6 @@ vi.mock('../../hooks/useCarrito', () => ({
 describe('Navbar por rol', () => {
   beforeEach(() => {
     sessionStorage.clear();
-    sessionStorage.setItem('tokenAcceso', 'token');
   });
 
   it.each(['ADMINISTRADOR', 'VENDEDOR'])('muestra Administración para %s', (rol) => {

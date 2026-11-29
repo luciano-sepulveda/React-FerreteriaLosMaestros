@@ -46,6 +46,7 @@ describe('pedidoService', () => {
     await expect(listarPedidos([{
       id: 4,
       nombreCompleto: 'Ana Pérez',
+      nombre: 'Nombre alternativo',
       correo: 'ana@example.cl'
     }])).resolves.toEqual([{
       id: 8,

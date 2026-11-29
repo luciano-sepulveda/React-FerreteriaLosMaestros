@@ -18,6 +18,7 @@ import {
   actualizarUsuario,
   eliminarUsuario
 } from '../services/usuarioService';
+import { listarRoles } from '../services/rolService';
 import {
   listarPedidos,
   actualizarEstadoPedido
@@ -55,10 +56,29 @@ const Administracion = () => {
   const [productos, setProductos] = useState([]);
   const [solicitudes, setSolicitudes] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [errorRoles, setErrorRoles] = useState('');
   const [categorias, setCategorias] = useState(() => listarCategorias());
   const [estaCargando, setEstaCargando] = useState(true);
   const [erroresCarga, setErroresCarga] = useState({});
   const [pestanaActiva, setPestanaActiva] = useState('dashboard');
+
+  useEffect(() => {
+    if (estaValidandoSesion || !esAdministrador || !tieneAcceso) return undefined;
+    let vigente = true;
+    const cargarRoles = async () => {
+      try {
+        const lista = await listarRoles();
+        if (vigente) setRoles(lista);
+      } catch (error) {
+        if (vigente) setErrorRoles(obtenerMensajeError(error));
+      }
+    };
+    cargarRoles();
+    return () => {
+      vigente = false;
+    };
+  }, [esAdministrador, estaValidandoSesion, tieneAcceso]);
 
   const [productoEditando, setProductoEditando] = useState(null);
   const [mostrarFormularioProducto, setMostrarFormularioProducto] = useState(false);
@@ -465,6 +485,8 @@ const Administracion = () => {
             <Tab.Pane eventKey="usuarios">
             <PanelUsuarios
               usuarios={usuarios}
+              roles={roles}
+              errorRoles={errorRoles}
               mostrarFormularioUsuario={mostrarFormularioUsuario}
               usuarioEditando={usuarioEditando}
               usuarioHistorial={usuarioHistorial}

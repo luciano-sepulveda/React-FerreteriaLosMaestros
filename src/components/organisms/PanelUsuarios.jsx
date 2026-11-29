@@ -27,6 +27,8 @@ function PanelUsuarios(props) {
         <FormularioUsuario
           key={props.usuarioEditando?.id || 'nuevo'}
           usuarioAEditar={props.usuarioEditando}
+          roles={props.roles}
+          errorRoles={props.errorRoles}
           alGuardar={props.alGuardarUsuario}
           alCancelar={props.alCancelarUsuario}
         />

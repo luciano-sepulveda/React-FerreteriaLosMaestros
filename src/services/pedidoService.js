@@ -18,7 +18,7 @@ function normalizarPedido(pedido, usuarios) {
     fecha: Number.isNaN(fechaCreacion.getTime())
       ? ''
       : fechaCreacion.toLocaleDateString('es-CL'),
-    nombreCompleto: usuario?.nombreCompleto || usuario?.nombre || `Usuario ${pedido.usuarioId}`,
+    nombreCompleto: usuario?.nombreCompleto || `Usuario ${pedido.usuarioId}`,
     correo: usuario?.correo || '',
     totalPagar: Number(pedido.total) || 0,
     tipoEntrega: String(pedido.direccionEntrega || '').startsWith('Retiro') ? 'retiro' : 'despacho',

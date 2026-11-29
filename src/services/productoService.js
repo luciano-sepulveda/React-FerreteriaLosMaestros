@@ -1,21 +1,23 @@
 import api from './api';
 
 function normalizarProducto(producto) {
-  const precio = Number(producto.precioVenta ?? producto.precio ?? producto.price);
+  const precio = Number(producto.precio);
   const id = Number(producto.id);
   const stock = Number(producto.stock);
   const stockMinimo = Number(producto.stockMinimo);
 
   return {
-    ...producto,
     id: Number.isFinite(id) ? id : 0,
-    nombre: producto.nombre ?? producto.name ?? producto.nombreProducto ?? '',
-    categoria: producto.categoria ?? producto.category ?? '',
+    nombre: producto.nombre ?? '',
+    descripcion: producto.descripcion ?? '',
+    categoria: producto.categoria ?? '',
     precio: Number.isFinite(precio) ? precio : 0,
     precioVenta: Number.isFinite(precio) ? precio : 0,
     stock: Number.isFinite(stock) ? stock : 0,
     stockMinimo: Number.isFinite(stockMinimo) ? stockMinimo : 0,
-    imagenUrl: producto.imagenUrl ?? producto.imageUrl ?? producto.imagen ?? ''
+    imagenUrl: producto.imagenUrl ?? '',
+    codigo: producto.codigo ?? '',
+    activo: producto.activo ?? true
   };
 }
 

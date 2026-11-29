@@ -1,6 +1,4 @@
-# Nombre del equipo
-
-Ferretería Los Maestros Con React
+# Ferretería Los Maestros: frontend
 
 ## Integrantes
 
@@ -14,17 +12,17 @@ Ferretería Los Maestros.
 
 ## Descripción del caso
 
-Ferretería Los Maestros es un negocio familiar de La Serena, con 22 años de trayectoria, que vende materiales de construcción, herramientas y artículos de ferretería general a particulares y contratistas. La ferretería funcionaba con procesos manuales, lo que llevaba a problemas y errores como vender productos sin stock, más de 40 llamadas diarias solo para hacer cotizaciones y problemas en los pagos.
+Trabajé sobre el caso de una ferretería familiar de La Serena, con 22 años de trayectoria, que vende materiales de construcción, herramientas y artículos de ferretería general a particulares y contratistas. Antes de digitalizar sus procesos, la atención manual podía provocar errores de stock, más de 40 llamadas diarias para cotizar y dificultades con los pagos.
 
-El sistema digitaliza la consulta de stock en tiempo real, el flujo de pedidos (retiro en tienda o despacho), el control de cuentas corrientes de contratistas y la administración de usuarios y roles.
+Quise que la aplicación ayudara a consultar el stock, gestionar pedidos para retiro o despacho, llevar el control de las cuentas corrientes de contratistas y administrar usuarios y roles.
 
 ## Proyecto
 
-Aplicación frontend para el catálogo, las compras y la administración de la Ferretería Los Maestros.
+Armé el frontend para recorrer el catálogo, comprar productos y administrar la Ferretería Los Maestros.
 
 ## Backend
 
-Repositorio Spring Boot: [FerreteriaLosMaestrosBackend](https://github.com/luciano-sepulveda/FerreteriaLosMaestrosBackend)
+[Backend Spring Boot](https://github.com/luciano-sepulveda/FerreteriaLosMaestrosBackend)
 
 ## Tecnologías
 
@@ -66,32 +64,48 @@ src/
 
 ## Configuración y ejecución
 
-Configura la URL base de la API en `.env` en la raíz del proyecto:
+Creé un archivo `.env` en la raíz y ahí configuro la URL base del backend con `VITE_API_URL`. Para trabajar en local uso:
 
 ```env
 VITE_API_URL=http://localhost:8080/api/v1
 ```
 
-Instala dependencias e inicia el servidor de desarrollo:
+Cuando quiero conectar con el backend desplegado, uso:
+
+```env
+VITE_API_URL=http://52.200.244.214:8080/api/v1
+```
+
+El frontend desplegado está en: [URL_FRONTEND_DESPLEGADO]
+
+Instalo las dependencias e inicio Vite con:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Ejecuta las pruebas, genera el informe de cobertura y compila para producción:
+Para comprobar el proyecto, ejecuto:
 
 ```bash
+npm run lint
 npm run test:run
-npm run test:cov
 npm run build
 ```
 
+## Cómo se conecta con el backend
+
+Cuando alguien compra, primero arma su carrito. La página `Carrito` llama a `pedidoService`, que envía la solicitud usando Axios a través de la instancia compartida de `api.js`. El DTO de entrada manda solamente `productoId` y `cantidad` por cada detalle; el servidor valida el stock disponible y calcula el total. Después, la respuesta vuelve a la pantalla para mostrar la confirmación. El precio y el rol los decide el servidor, no el navegador.
+
+## Cómo manejo los errores
+
+Si el servidor responde con un error, muestro el mensaje que devuelve el backend. Si la solicitud tarda más de 10 segundos, aviso que se agotó el tiempo de espera. Si no llega ninguna respuesta, indico que puede estar apagado el backend o haber un problema de CORS. Cuando recibo un 401, se limpia la sesión y la persona vuelve al login.
+
 ## Sesión y roles
 
-El token de acceso y los datos del usuario se guardan en `sessionStorage`. Al recargar la aplicación, la sesión se restaura validando el token con `GET /auth/perfil`. Al cerrar sesión o recibir una respuesta HTTP 401, se eliminan los datos de sesión.
+Guardé el token de acceso y los datos del usuario en `sessionStorage`. Al recargar la aplicación, restauro la sesión y valido el token con `GET /auth/perfil`. Al cerrar sesión o recibir una respuesta HTTP 401, borro esos datos.
 
-`sessionStorage` limita la persistencia a la pestaña y los datos se pierden al cerrarla. Además, el token sigue siendo accesible desde JavaScript; una vulnerabilidad XSS podría permitir que un script malicioso lo lea. Una alternativa es guardar la sesión en una cookie `HttpOnly` con `SameSite` y aplicar protección CSRF en las solicitudes que modifican datos.
+Elegí `sessionStorage` porque la sesión se limita a la pestaña y desaparece al cerrarla. También consideré el riesgo: como JavaScript puede leer sus valores, una vulnerabilidad XSS podría exponer el token. Una alternativa más segura sería usar una cookie `HttpOnly` con `SameSite` y aplicar protección CSRF en las solicitudes que modifican datos.
 
 | Rol | Qué ve | Qué puede hacer |
 | --- | --- | --- |
@@ -101,7 +115,11 @@ El token de acceso y los datos del usuario se guardan en `sessionStorage`. Al re
 
 ## Material complementario ERS2
 
-https://docs.google.com/document/d/1Gh91Q_U7tulzz5iQi-vL2zBv6b06waYbvyVzYlDONYM/edit?tab=t.0
+[Documento de especificación de requisitos](https://docs.google.com/document/d/1Gh91Q_U7tulzz5iQi-vL2zBv6b06waYbvyVzYlDONYM/edit?tab=t.0)
+
+## Pruebas
+
+Probé el proyecto con 27 pruebas distribuidas en 17 archivos y todas pasan. Dejé la evidencia en la carpeta `evidencia/`.
 
 ## Bitácora
 

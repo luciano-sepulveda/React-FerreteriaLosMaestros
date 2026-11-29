@@ -10,9 +10,7 @@ const Navbar = () => {
   const navegar = useNavigate();
   const { cantidadTotalArticulos } = useCarrito();
   const { tokenAcceso, usuarioSesion, cerrarSesion, tieneRol } = useSesion();
-  const usuarioAutenticado = Boolean(
-    tokenAcceso && sessionStorage.getItem('tokenAcceso') && usuarioSesion
-  );
+  const usuarioAutenticado = Boolean(tokenAcceso && usuarioSesion);
   const mostrarAdministracion = usuarioAutenticado && tieneRol(['ADMINISTRADOR', 'VENDEDOR']);
   const nombreUsuario = usuarioSesion?.nombreCompleto || usuarioSesion?.nombre || usuarioSesion?.correo || usuarioSesion?.email;
 

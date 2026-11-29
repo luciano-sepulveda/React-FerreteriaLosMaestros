@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Card, Form, Row, Col } from 'react-bootstrap';
 import CampoFormulario from '../molecules/CampoFormulario';
 import Boton from '../atoms/Boton';
-import { listarRoles } from '../../services/rolService';
-import { obtenerMensajeError } from '../../services/api';
 import { validarRequerido, validarCorreo } from '../../utils/validaciones';
 
 function FormularioUsuario(props) {
@@ -14,28 +12,14 @@ function FormularioUsuario(props) {
     rolId: props.usuarioAEditar?.rolId ? String(props.usuarioAEditar.rolId) : '',
     activo: props.usuarioAEditar?.activo !== false
   });
-  const [roles, setRoles] = useState([]);
-  const [errorRoles, setErrorRoles] = useState('');
   const [errores, setErrores] = useState({});
-
-  useEffect(() => {
-    let vigente = true;
-    listarRoles()
-      .then((lista) => {
-        if (!vigente) return;
-        setRoles(lista);
-        if (!props.usuarioAEditar?.rolId) {
-          const rolCliente = lista.find((rol) => rol.nombre === 'CLIENTE');
-          if (rolCliente) setDatos((actual) => ({ ...actual, rolId: String(rolCliente.id) }));
-        }
-      })
-      .catch((error) => {
-        if (vigente) setErrorRoles(obtenerMensajeError(error));
-      });
-    return () => {
-      vigente = false;
-    };
-  }, [props.usuarioAEditar]);
+  const [rolSeleccionadoManualmente, setRolSeleccionadoManualmente] = useState(false);
+  const rolCliente = (props.roles || []).find((rol) => rol.nombre === 'CLIENTE');
+  const rolId = datos.rolId || (
+    !rolSeleccionadoManualmente && !props.usuarioAEditar?.rolId
+      ? String(rolCliente?.id || '')
+      : ''
+  );
 
   const manejarCambio = (campo, valor) => {
     setDatos((prev) => ({ ...prev, [campo]: valor }));
@@ -56,7 +40,7 @@ function FormularioUsuario(props) {
     } else if (datos.clave && datos.clave.length < 8) {
       nuevosErrores.clave = 'La contraseña debe tener al menos 8 caracteres.';
     }
-    if (!datos.rolId) nuevosErrores.rolId = 'Selecciona un rol.';
+    if (!rolId) nuevosErrores.rolId = 'Selecciona un rol.';
 
     setErrores(nuevosErrores);
     return Object.keys(nuevosErrores).length === 0;
@@ -65,7 +49,7 @@ function FormularioUsuario(props) {
   const manejarEnvio = (evento) => {
     evento.preventDefault();
     if (validar() && props.alGuardar) {
-      props.alGuardar({ ...datos, rolId: Number(datos.rolId) });
+      props.alGuardar({ ...datos, rolId: Number(rolId) });
     }
   };
 
@@ -77,7 +61,7 @@ function FormularioUsuario(props) {
         </h5>
       </Card.Header>
       <Card.Body className="p-4">
-        {errorRoles && <Alert variant="danger">{errorRoles}</Alert>}
+        {props.errorRoles && <Alert variant="danger">{props.errorRoles}</Alert>}
         <Form onSubmit={manejarEnvio}>
           <Row>
             <Col md={6}>
@@ -124,14 +108,17 @@ function FormularioUsuario(props) {
               <Form.Group className="mb-3">
                 <Form.Label className="fw-semibold small">Rol en el Sistema *</Form.Label>
                 <Form.Select
-                  value={datos.rolId}
-                  onChange={(evento) => manejarCambio('rolId', evento.target.value)}
+                  value={rolId}
+                  onChange={(evento) => {
+                    setRolSeleccionadoManualmente(true);
+                    manejarCambio('rolId', evento.target.value);
+                  }}
                   className="py-2"
                   isInvalid={Boolean(errores.rolId)}
-                  disabled={roles.length === 0}
+                  disabled={(props.roles || []).length === 0}
                 >
                   <option value="">Seleccionar rol</option>
-                  {roles.map((rol) => (
+                  {(props.roles || []).map((rol) => (
                     <option key={rol.id} value={rol.id}>{rol.nombre}</option>
                   ))}
                 </Form.Select>

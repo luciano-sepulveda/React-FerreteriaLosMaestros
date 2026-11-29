@@ -16,7 +16,8 @@ import { obtenerMensajeError } from '../services/api';
 const Carrito = () => {
   useTituloPagina('Carrito de Compras y Pedidos');
   const navegar = useNavigate();
-  const { usuarioActivo, cerrarSesion } = useSesion();
+  const { tokenAcceso, usuarioSesion, cerrarSesion } = useSesion();
+  const usuarioActivo = usuarioSesion;
 
   const {
     elementosCarrito,
@@ -45,7 +46,7 @@ const Carrito = () => {
   };
 
   const verificarSesionParaCompra = () => {
-    if (sessionStorage.getItem('tokenAcceso') && usuarioActivo) return true;
+    if (tokenAcceso && usuarioSesion) return true;
     redirigirAInicioSesion();
     return false;
   };
@@ -59,9 +60,8 @@ const Carrito = () => {
       setMensajeAlerta('Debes tener al menos un producto en el carrito para comprar.');
       return;
     }
-    if (!sessionStorage.getItem('tokenAcceso')) {
-      setMensajeError('Debes iniciar sesión antes de confirmar la compra.');
-      setPasoActual('error');
+    if (!tokenAcceso || !usuarioSesion) {
+      redirigirAInicioSesion();
       return;
     }
     setPasoActual('checkout');
@@ -125,9 +125,8 @@ const Carrito = () => {
 
   const manejarConfirmarCompra = async (datosComprador) => {
     if (estaEnviando) return;
-    if (!sessionStorage.getItem('tokenAcceso')) {
-      setMensajeError('Debes iniciar sesión antes de confirmar la compra.');
-      setPasoActual('error');
+    if (!tokenAcceso || !usuarioSesion) {
+      redirigirAInicioSesion();
       return;
     }
     const ordenGenerada = {

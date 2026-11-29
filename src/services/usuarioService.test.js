@@ -18,9 +18,11 @@ describe('usuarioService', () => {
       data: [{
         id: 1,
         nombre: 'Ana Pérez',
+        nombreCompleto: 'Nombre alternativo',
         correo: 'ana@example.cl',
         rolId: 2,
-        rolNombre: 'ADMINISTRADOR'
+        rolNombre: 'ADMINISTRADOR',
+        rol: 'VENDEDOR'
       }]
     });
 

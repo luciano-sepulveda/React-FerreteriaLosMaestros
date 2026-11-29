@@ -21,8 +21,8 @@ const Login = () => {
     setMensaje({ tipo: '', texto: '' });
     try {
       const respuesta = await iniciarSesionApi(crearLoginRequestDto(formulario));
-      const token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
-      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil;
+      const token = respuesta.tokenAcceso;
+      const usuario = respuesta.usuario;
       iniciarSesion(token, usuario || { correo: formulario.correo });
       setMensaje({ tipo: 'success', texto: 'Sesión iniciada correctamente.' });
       const rol = String(usuario?.rolNombre || usuario?.rol || usuario?.role || '')
@@ -42,12 +42,12 @@ const Login = () => {
     try {
       const registro = await registrarUsuario(crearRegistroRequestDto(formulario));
       let respuesta = registro;
-      let token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+      let token = respuesta.tokenAcceso;
       if (!token) {
         respuesta = await iniciarSesionApi(crearLoginRequestDto(formulario));
-        token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+        token = respuesta.tokenAcceso;
       }
-      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil || {
+      const usuario = respuesta.usuario || {
         nombreCompleto: formulario.nombreCompleto,
         correo: formulario.correo,
         tipoCliente: formulario.tipoCliente

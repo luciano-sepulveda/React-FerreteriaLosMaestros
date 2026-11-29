@@ -21,16 +21,26 @@ describe('productoService', () => {
       categoria: 'Herramientas',
       precio: '1234.50',
       stock: '8',
-      imagenUrl: '/producto.jpg'
+      imagenUrl: '/producto.jpg',
+      codigo: 'HER-001',
+      activo: true,
+      price: 99,
+      imageUrl: '/alternativa.jpg'
     }];
     api.get.mockResolvedValue({ data: productos });
 
     await expect(listarProductos()).resolves.toEqual([{
-      ...productos[0],
+      id: 1,
+      nombre: 'Producto',
+      descripcion: '',
+      categoria: 'Herramientas',
       precio: 1234.5,
       precioVenta: 1234.5,
       stock: 8,
-      stockMinimo: 0
+      stockMinimo: 0,
+      imagenUrl: '/producto.jpg',
+      codigo: 'HER-001',
+      activo: true
     }]);
     expect(api.get).toHaveBeenCalledWith('/productos');
   });
@@ -41,12 +51,15 @@ describe('productoService', () => {
 
     await expect(actualizarProducto(1, { stock: 5 })).resolves.toEqual({
       ...producto,
+      descripcion: '',
       nombre: '',
       categoria: '',
       precio: 0,
       precioVenta: 0,
       stockMinimo: 0,
-      imagenUrl: ''
+      imagenUrl: '',
+      codigo: '',
+      activo: true
     });
     expect(api.put).toHaveBeenCalledWith('/productos/1', { stock: 5 });
   });
