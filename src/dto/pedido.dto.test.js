@@ -11,9 +11,19 @@ describe('crearPedidoRequestDto', () => {
     });
   });
 
-  it('rechaza direcciones menores a cinco caracteres', () => {
-    expect(() => crearPedidoRequestDto('Casa', [])).toThrow(
-      'La dirección de entrega debe tener al menos 5 caracteres.'
-    );
+  it('construye una dirección de respaldo con entrega, perfil y observaciones', () => {
+    expect(crearPedidoRequestDto('', [], 'contratista', 'Entregar en portería', 'despacho'))
+      .toEqual({
+        direccionEntrega: 'Despacho - contratista - Entregar en portería',
+        items: []
+      });
+  });
+
+  it('completa una dirección existente menor a cinco caracteres', () => {
+    expect(crearPedidoRequestDto('Casa', [], 'particular', '', 'retiro'))
+      .toEqual({
+        direccionEntrega: 'Casa Retiro - particular -',
+        items: []
+      });
   });
 });

@@ -1,8 +1,17 @@
-export function crearPedidoRequestDto(direccionEntrega, itemsCarrito) {
-  const direccionNormalizada = String(direccionEntrega || '').trim();
-  if (direccionNormalizada.length < 5) {
-    throw new Error('La dirección de entrega debe tener al menos 5 caracteres.');
-  }
+export function crearPedidoRequestDto(
+  direccionEntrega,
+  itemsCarrito,
+  perfilCliente = 'particular',
+  observaciones = '',
+  tipoEntrega = 'retiro'
+) {
+  const direccionFormulario = String(direccionEntrega ?? '').trim();
+  const perfilNormalizado = String(perfilCliente || 'particular').trim();
+  const observacionesNormalizadas = String(observaciones || '').trim();
+  const detalleEntrega = `${tipoEntrega === 'despacho' ? 'Despacho' : 'Retiro'} - ${perfilNormalizado} - ${observacionesNormalizadas}`.trim();
+  const direccionNormalizada = direccionFormulario.length >= 5
+    ? direccionFormulario
+    : `${direccionFormulario} ${detalleEntrega}`.trim();
 
   return {
     direccionEntrega: direccionNormalizada,

@@ -19,6 +19,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       sessionStorage.removeItem('tokenAcceso');
       sessionStorage.removeItem('usuarioSesion');
+      window.dispatchEvent(new Event('sesion:expirada'));
       const esPedido = /\/pedidos(?:\/|$)/.test(error.config?.url || '');
       if (!esPedido && window.location.pathname !== '/login') {
         window.location.assign('/login');

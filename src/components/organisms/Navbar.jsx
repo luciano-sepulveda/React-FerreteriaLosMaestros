@@ -9,12 +9,12 @@ const Navbar = () => {
   const [textoBusqueda, setTextoBusqueda] = useState('');
   const navegar = useNavigate();
   const { cantidadTotalArticulos } = useCarrito();
-  const { tokenAcceso, tieneRol } = useSesion();
-  const mostrarAdministracion = Boolean(
-    tokenAcceso &&
-    sessionStorage.getItem('tokenAcceso') &&
-    tieneRol(['ADMINISTRADOR', 'VENDEDOR'])
+  const { tokenAcceso, usuarioSesion, cerrarSesion, tieneRol } = useSesion();
+  const usuarioAutenticado = Boolean(
+    tokenAcceso && sessionStorage.getItem('tokenAcceso') && usuarioSesion
   );
+  const mostrarAdministracion = usuarioAutenticado && tieneRol(['ADMINISTRADOR', 'VENDEDOR']);
+  const nombreUsuario = usuarioSesion?.nombreCompleto || usuarioSesion?.nombre || usuarioSesion?.correo || usuarioSesion?.email;
 
   const manejarBuscar = (evento) => {
     evento.preventDefault();
@@ -24,6 +24,11 @@ const Navbar = () => {
     } else {
       navegar('/catalogo');
     }
+  };
+
+  const manejarCerrarSesion = () => {
+    cerrarSesion();
+    navegar('/login');
   };
 
   return (
@@ -105,15 +110,30 @@ const Navbar = () => {
               </Button>
             )}
 
-            <Button
-              as={NavLink}
-              to="/login"
-              variant="warning"
-              size="sm"
-              className="fw-bold text-dark px-3"
-            >
-              Iniciar Sesión
-            </Button>
+            {usuarioAutenticado ? (
+              <>
+                <span className="text-light small">{nombreUsuario}</span>
+                <Button
+                  type="button"
+                  variant="warning"
+                  size="sm"
+                  className="fw-bold text-dark px-3"
+                  onClick={manejarCerrarSesion}
+                >
+                  Cerrar sesión
+                </Button>
+              </>
+            ) : (
+              <Button
+                as={NavLink}
+                to="/login"
+                variant="warning"
+                size="sm"
+                className="fw-bold text-dark px-3"
+              >
+                Iniciar Sesión
+              </Button>
+            )}
           </Nav>
         </BsNavbar.Collapse>
       </Container>

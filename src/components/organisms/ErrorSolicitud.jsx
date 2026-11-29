@@ -30,7 +30,7 @@ function ErrorSolicitud(props) {
           <div className="fs-1 mb-2">❌</div>
           <h5 className="fw-bold mb-2">No pudimos procesar tu solicitud</h5>
           <p className="mb-0 small text-dark">
-            {props.mensaje || 'Ocurrió un error inesperado al intentar registrar tu pedido. Por favor, reintenta.'}
+            {props.mensaje}
           </p>
         </div>
 

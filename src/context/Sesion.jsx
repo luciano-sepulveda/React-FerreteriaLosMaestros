@@ -29,6 +29,14 @@ export function SesionProvider(props) {
   }, []);
 
   useEffect(() => {
+    const manejarSesionExpirada = () => cerrarSesion();
+    window.addEventListener('sesion:expirada', manejarSesionExpirada);
+    return () => {
+      window.removeEventListener('sesion:expirada', manejarSesionExpirada);
+    };
+  }, [cerrarSesion]);
+
+  useEffect(() => {
     if (!tokenAcceso) return undefined;
 
     let vigente = true;

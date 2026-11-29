@@ -3,8 +3,8 @@ import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from 'react-b
 import { Link, useNavigate } from 'react-router-dom';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useSesion from '../hooks/useSesion';
-import { registrarUsuario } from '../services/autenticacionService';
-import { crearRegistroRequestDto } from '../dto/autenticacion.dto';
+import { iniciarSesionApi, registrarUsuario } from '../services/autenticacionService';
+import { crearLoginRequestDto, crearRegistroRequestDto } from '../dto/autenticacion.dto';
 import { obtenerMensajeError } from '../services/api';
 
 const formularioInicial = {
@@ -40,18 +40,20 @@ const Registro = () => {
     setEstaCargando(true);
     setMensaje({ tipo: '', texto: '' });
     try {
-      const respuesta = await registrarUsuario(crearRegistroRequestDto(formulario));
-      const token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
-      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil;
-      if (token) {
-        iniciarSesion(token, usuario || { correo: formulario.correo });
-        navegar('/catalogo');
-      } else {
-        setMensaje({
-          tipo: 'success',
-          texto: 'Tu cuenta se creó correctamente. Ya puedes iniciar sesión.'
-        });
+      const registro = await registrarUsuario(crearRegistroRequestDto(formulario));
+      let respuesta = registro;
+      let token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
+      if (!token) {
+        respuesta = await iniciarSesionApi(crearLoginRequestDto(formulario));
+        token = respuesta.tokenAcceso || respuesta.accessToken || respuesta.token || respuesta.jwt;
       }
+      const usuario = respuesta.usuarioSesion || respuesta.usuario || respuesta.perfil || {
+        nombreCompleto: formulario.nombreCompleto,
+        correo: formulario.correo,
+        tipoCliente: formulario.tipoCliente
+      };
+      iniciarSesion(token, usuario);
+      navegar('/catalogo');
     } catch (error) {
       setMensaje({ tipo: 'danger', texto: obtenerMensajeError(error) });
     } finally {

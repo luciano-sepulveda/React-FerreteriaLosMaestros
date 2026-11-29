@@ -39,9 +39,15 @@ const Carrito = () => {
   const totalConDespacho = totalPagar + costoDespacho;
 
   const redirigirAInicioSesion = () => {
-    const aviso = 'Inicia sesión antes de pagar para continuar con tu compra.';
+    const aviso = 'Debes iniciar sesión para finalizar tu compra';
     setMensajeAlerta(aviso);
     navegar('/login', { state: { aviso } });
+  };
+
+  const verificarSesionParaCompra = () => {
+    if (sessionStorage.getItem('tokenAcceso') && usuarioActivo) return true;
+    redirigirAInicioSesion();
+    return false;
   };
 
   const manejarIrACatalogo = () => {
@@ -53,10 +59,7 @@ const Carrito = () => {
       setMensajeAlerta('Debes tener al menos un producto en el carrito para comprar.');
       return;
     }
-    if (!sessionStorage.getItem('tokenAcceso')) {
-      redirigirAInicioSesion();
-      return;
-    }
+    if (!verificarSesionParaCompra()) return;
     setPasoActual('checkout');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -67,6 +70,7 @@ const Carrito = () => {
       setMensajeAlerta('Debes tener productos en el carrito para generar una cotización formal.');
       return;
     }
+    if (!verificarSesionParaCompra()) return;
 
     const nuevaCotizacion = {
       folio: `COT-${Date.now().toString().slice(-6)}`,
@@ -82,6 +86,8 @@ const Carrito = () => {
       rut: usuarioActivo?.rut || 'Sin RUT registrado',
       correo: usuarioActivo?.correo || 'contacto@ferreterialosmaestros.cl',
       telefono: usuarioActivo?.telefono || '+56 51 222 3344',
+      direccionEntrega: usuarioActivo?.direccionEntrega || '',
+      observaciones: '',
       tipoEntrega,
       items: [...elementosCarrito],
       subtotalNeto,
@@ -95,8 +101,11 @@ const Carrito = () => {
     try {
       setEstaEnviando(true);
       const datosPedido = crearPedidoRequestDto(
-        nuevaCotizacion.direccionEntrega || 'Retiro en tienda',
-        elementosCarrito
+        nuevaCotizacion.direccionEntrega,
+        elementosCarrito,
+        nuevaCotizacion.tipoCliente,
+        nuevaCotizacion.observaciones,
+        nuevaCotizacion.tipoEntrega
       );
       const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...nuevaCotizacion, ...pedidoGuardado, items: nuevaCotizacion.items });
@@ -114,10 +123,7 @@ const Carrito = () => {
 
   const manejarConfirmarCompra = async (datosComprador) => {
     if (estaEnviando) return;
-    if (!sessionStorage.getItem('tokenAcceso')) {
-      redirigirAInicioSesion();
-      return;
-    }
+    if (!verificarSesionParaCompra()) return;
     const ordenGenerada = {
       ...datosComprador,
       folio: `PED-${Date.now().toString().slice(-6)}`,
@@ -131,10 +137,13 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const direccionEntrega = tipoEntrega === 'despacho'
-        ? ordenGenerada.direccionEntrega
-        : 'Retiro en tienda';
-      const datosPedido = crearPedidoRequestDto(direccionEntrega, elementosCarrito);
+      const datosPedido = crearPedidoRequestDto(
+        ordenGenerada.direccionEntrega,
+        elementosCarrito,
+        ordenGenerada.tipoCliente,
+        ordenGenerada.observaciones,
+        tipoEntrega
+      );
       const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
