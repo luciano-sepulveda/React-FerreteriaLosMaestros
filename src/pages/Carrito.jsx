@@ -143,31 +143,8 @@ const Carrito = () => {
 
     try {
       setEstaEnviando(true);
-      const direccionIngresada = datosComprador.direccion ||
-        datosComprador.indicaciones ||
-        datosComprador.direccionEntrega ||
-        datosComprador.observaciones ||
-        'Retiro en tienda Ferreteria Los Maestros';
-      const direccionNormalizada = String(direccionIngresada).trim() || 'Retiro en tienda Ferreteria Los Maestros';
-      const payload = {
-        direccionEntrega: direccionNormalizada.padEnd(10, ' '),
-        items: elementosCarrito
-          .map((item) => ({
-            productoId: Number(item.id),
-            cantidad: Number(item.cantidad)
-          }))
-          .filter((item) =>
-            Number.isSafeInteger(item.productoId) &&
-            item.productoId > 0 &&
-            Number.isFinite(item.cantidad) &&
-            Number.isInteger(item.cantidad) &&
-            item.cantidad > 0
-          )
-      };
-      if (payload.items.length === 0) {
-        throw new Error('El carrito no contiene productos válidos para confirmar la compra.');
-      }
-      const pedidoGuardado = await crearPedido(payload);
+      const datosPedido = crearPedidoRequestDto(ordenGenerada, elementosCarrito, tipoEntrega);
+      const pedidoGuardado = await crearPedido(datosPedido);
       setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
       vaciarCarrito();
       setPasoActual('confirmacion');

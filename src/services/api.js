@@ -33,8 +33,24 @@ export function obtenerMensajeError(error) {
   if (error.response) {
     const datos = error.response.data;
     if (typeof datos === 'string' && datos.trim()) return datos;
-    const mensaje = datos?.mensaje || datos?.message || datos?.error || datos?.detail;
-    if (typeof mensaje === 'string' && mensaje.trim()) return mensaje;
+    const mensajeBase = datos?.mensaje || datos?.message || datos?.error || datos?.detail;
+    const detalles = Array.isArray(datos?.detalles)
+      ? datos.detalles
+          .map((detalle) => {
+            if (typeof detalle === 'string') return detalle;
+            if (!detalle || typeof detalle !== 'object') return '';
+            const mensajeDetalle = detalle.mensaje || detalle.message || detalle.defaultMessage;
+            return detalle.campo && mensajeDetalle
+              ? `${detalle.campo}: ${mensajeDetalle}`
+              : mensajeDetalle || '';
+          })
+          .filter(Boolean)
+          .join(' ')
+      : '';
+    if (typeof mensajeBase === 'string' && mensajeBase.trim()) {
+      return detalles ? `${mensajeBase}: detalles: ${detalles}` : mensajeBase;
+    }
+    if (detalles) return `Detalles: ${detalles}`;
     if (Array.isArray(datos?.errors) && datos.errors.length > 0) {
       return datos.errors
         .map((detalle) => typeof detalle === 'string' ? detalle : detalle.defaultMessage || detalle.message)

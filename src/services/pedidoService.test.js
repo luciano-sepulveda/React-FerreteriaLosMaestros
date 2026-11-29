@@ -14,7 +14,7 @@ describe('pedidoService', () => {
   });
 
   it('crea pedidos y devuelve el cuerpo de la respuesta', async () => {
-    const pedido = { id: 8, items: [{ productoId: 1, cantidad: 2 }] };
+    const pedido = { id: 8, detalles: [{ productoId: 1, cantidad: 2 }] };
     api.post.mockResolvedValue({ data: pedido });
 
     await expect(crearPedido(pedido)).resolves.toEqual(pedido);

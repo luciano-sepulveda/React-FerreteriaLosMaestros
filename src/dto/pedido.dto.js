@@ -2,26 +2,29 @@ export function crearPedidoRequestDto(datosFormulario, itemsCarrito, tipoEntrega
   const datos = typeof datosFormulario === 'string'
     ? { direccionEntrega: datosFormulario }
     : datosFormulario || {};
-  const perfilCliente = String(datos.perfilCliente || datos.tipoCliente || 'particular').trim();
   const observaciones = String(datos.observaciones || '').trim();
   const tipoEntregaNormalizado = datos.tipoEntrega || tipoEntrega;
-  const direccionAlternativa = `${tipoEntregaNormalizado === 'despacho' ? 'Despacho' : 'Retiro'} - ${perfilCliente} - ${observaciones}`;
-  const direccionIngresada = datos.direccion || datos.direccionEntrega || datos.indicaciones || datos.observaciones || '';
-  let direccionEntrega = String(direccionIngresada || direccionAlternativa).trim();
+  let direccionEntrega;
 
-  if (direccionEntrega.length < 5) {
-    direccionEntrega = `${direccionEntrega} ${direccionAlternativa}`.trim();
-  }
-  direccionEntrega = direccionEntrega.slice(0, 250).trim();
-
-  if (direccionEntrega.length < 5) {
+  if (tipoEntregaNormalizado === 'despacho') {
+    direccionEntrega = String(datos.direccionEntrega || '').trim();
+    if (direccionEntrega.length < 5) {
+      direccionEntrega = `${direccionEntrega || 'Despacho'} - Ferreteria Los Maestros`;
+    }
+  } else {
     direccionEntrega = 'Retiro en tienda Ferreteria Los Maestros';
   }
+
+  if (observaciones) {
+    direccionEntrega = `${direccionEntrega} - Obs: ${observaciones}`;
+  }
+  direccionEntrega = direccionEntrega.slice(0, 200).trim();
+
   if (!Array.isArray(itemsCarrito)) {
     throw new Error('El carrito no contiene una lista de productos válida.');
   }
 
-  const items = itemsCarrito
+  const detalles = itemsCarrito
     .map((item) => ({
       productoId: Number(item?.id),
       cantidad: Number(item?.cantidad)
@@ -34,12 +37,12 @@ export function crearPedidoRequestDto(datosFormulario, itemsCarrito, tipoEntrega
       item.cantidad > 0
     );
 
-  if (items.length === 0) {
+  if (detalles.length === 0) {
     throw new Error('El pedido debe incluir al menos un producto con identificador válido.');
   }
 
   return {
     direccionEntrega,
-    items
+    detalles
   };
 }
