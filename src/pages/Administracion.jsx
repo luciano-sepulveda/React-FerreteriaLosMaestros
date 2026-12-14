@@ -5,12 +5,14 @@ import {
   listarProductos,
   guardarProducto,
   actualizarProducto,
-  eliminarProducto
+  eliminarProducto,
+  reponerProducto,
+  listarProductosCriticos
 } from '../services/productoService';
 import {
-  listarCategorias,
   crearCategoria,
-  actualizarCategoria
+  actualizarCategoria,
+  eliminarCategoria
 } from '../services/categoriaService';
 import {
   listarUsuarios,
@@ -30,10 +32,12 @@ import {
 } from '../utils/reportesUtils';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useSesion from '../hooks/useSesion';
+import useCatalogo from '../hooks/useCatalogo';
+import useSondeo from '../hooks/useSondeo';
+import { intervaloProductosMs } from '../utils/configuracionSondeo';
 import { crearProductoRequestDto } from '../dto/producto.dto';
 import { crearUsuarioRequestDto } from '../dto/usuario.dto';
 import { obtenerMensajeError } from '../services/api';
-import { verificarStockBajo } from '../utils/stockUtils';
 
 import Boton from '../components/atoms/Boton';
 import Etiqueta from '../components/atoms/Etiqueta';
@@ -52,16 +56,18 @@ const Administracion = () => {
   const { tieneRol, estaValidandoSesion } = useSesion();
   const tieneAcceso = tieneRol(['ADMINISTRADOR', 'VENDEDOR']);
   const esAdministrador = tieneRol(['ADMINISTRADOR']);
+  const catalogo = useCatalogo();
 
   const [productos, setProductos] = useState([]);
   const [solicitudes, setSolicitudes] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [roles, setRoles] = useState([]);
   const [errorRoles, setErrorRoles] = useState('');
-  const [categorias, setCategorias] = useState(() => listarCategorias());
+  const categorias = catalogo.categorias || [];
   const [estaCargando, setEstaCargando] = useState(true);
   const [erroresCarga, setErroresCarga] = useState({});
   const [pestanaActiva, setPestanaActiva] = useState('dashboard');
+  const criticosSondeo = useSondeo(listarProductosCriticos, { intervaloMs: intervaloProductosMs });
 
   useEffect(() => {
     if (estaValidandoSesion || !esAdministrador || !tieneAcceso) return undefined;
@@ -94,6 +100,7 @@ const Administracion = () => {
 
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [filtroTexto, setFiltroTexto] = useState('');
+
 
   const cargarDatos = useCallback(async () => {
     const [resultadoProductos, resultadoUsuarios] = await Promise.allSettled([
@@ -130,19 +137,6 @@ const Administracion = () => {
         ? resultadoPedidos.value
         : resultadoPedidos.value?.content || []
       : []);
-    const categoriasDisponibles = [
-      ...listarCategorias(),
-      ...listaProductos.map((producto) => producto.categoria).filter(Boolean)
-    ];
-    setCategorias(categoriasDisponibles.reduce((resultado, categoria) => {
-      const nombre = String(categoria).trim();
-      if (nombre && !resultado.some((existente) =>
-        existente.toLocaleLowerCase('es-CL') === nombre.toLocaleLowerCase('es-CL')
-      )) {
-        resultado.push(nombre);
-      }
-      return resultado;
-    }, []));
     setErroresCarga(errores);
   }, [esAdministrador]);
 
@@ -225,30 +219,26 @@ const Administracion = () => {
     }
   };
 
-  const manejarReponerStock = async (id, stockActual) => {
-    const producto = productos.find((item) => item.id === id);
-    if (!producto) return;
+  const manejarReponerStock = async (id, cantidad) => {
     try {
-      await actualizarProducto(id, crearProductoRequestDto({ ...producto, stock: stockActual + 25 }));
-      mostrarAlerta('success', 'Se han añadido +25 unidades al stock.');
+      const productoActualizado = await reponerProducto(id, Number(cantidad));
+      setProductos((actual) => actual.map((item) => item.id === id ? productoActualizado : item));
+      await catalogo.refrescar();
+      mostrarAlerta('success', `Stock actualizado a ${productoActualizado.stock} unidades.`);
       await cargarDatos();
     } catch (error) {
       mostrarAlerta('danger', obtenerMensajeError(error));
     }
   };
 
-  const manejarReiniciar = () => {
-    mostrarAlerta('warning', 'La restauración del catálogo no está disponible en el servicio del servidor.');
-  };
-
-  const manejarGuardarCategoria = async (nombreCategoria) => {
+  const manejarGuardarCategoria = async (datosCategoria) => {
     try {
       if (categoriaEditando) {
-        await actualizarCategoria(categoriaEditando, nombreCategoria);
-        mostrarAlerta('success', `✓ Categoría actualizada a "${nombreCategoria}".`);
+        await actualizarCategoria(categoriaEditando.id, datosCategoria);
+        mostrarAlerta('success', `✓ Categoría actualizada a "${datosCategoria.nombre}".`);
       } else {
-        crearCategoria(nombreCategoria);
-        mostrarAlerta('success', `✓ Nueva categoría "${nombreCategoria}" creada.`);
+        await crearCategoria(datosCategoria);
+        mostrarAlerta('success', `✓ Nueva categoría "${datosCategoria.nombre}" creada.`);
       }
       setCategoriaEditando(null);
       setMostrarFormularioCategoria(false);
@@ -281,9 +271,7 @@ const Administracion = () => {
     (p.codigo || '').toLowerCase().includes(filtroTexto.toLowerCase()) ||
     (p.categoria || '').toLowerCase().includes(filtroTexto.toLowerCase())
   );
-  const criticos = productos.filter((producto) =>
-    verificarStockBajo(Number(producto.stock), Number(producto.stockMinimo))
-  );
+  const criticos = criticosSondeo.datos || [];
 
   const totalUnidades = productos.reduce((acc, p) => acc + (p.stock || 0), 0);
   const usuarioAdministrador = usuarios.find((usuario) => usuario.rol === 'ADMINISTRADOR');
@@ -317,13 +305,6 @@ const Administracion = () => {
         </div>
 
         <div className="d-flex gap-2 mt-2 mt-md-0">
-          <Boton
-            texto="🔄 Restablecer Datos"
-            variante="outline-secondary"
-            tamano="sm"
-            alHacerClic={manejarReiniciar}
-            claseAdicional="px-3 w-auto"
-          />
           <Boton
             texto="➕ Nuevo Producto"
             variante="warning"
@@ -371,11 +352,11 @@ const Administracion = () => {
                Solicitudes ({solicitudes.length})
             </Nav.Link>
           </Nav.Item>
-          <Nav.Item>
+          {esAdministrador && <Nav.Item>
             <Nav.Link eventKey="categorias" className="fw-semibold text-dark">
                Categorías ({categorias.length})
             </Nav.Link>
-          </Nav.Item>
+          </Nav.Item>}
           {esAdministrador && (
             <Nav.Item>
               <Nav.Link eventKey="usuarios" className="fw-semibold text-dark">
@@ -460,7 +441,7 @@ const Administracion = () => {
             />
           </Tab.Pane>
 
-          <Tab.Pane eventKey="categorias">
+          {esAdministrador && <Tab.Pane eventKey="categorias">
             <PanelCategorias
               categorias={categorias}
               mostrarFormularioCategoria={mostrarFormularioCategoria}
@@ -478,8 +459,17 @@ const Administracion = () => {
                 setCategoriaEditando(cat);
                 setMostrarFormularioCategoria(true);
               }}
+              alEliminarCategoria={async (categoria) => {
+                try {
+                  await eliminarCategoria(categoria.id);
+                  await catalogo.refrescar();
+                  mostrarAlerta('success', `Categoría "${categoria.nombre}" eliminada.`);
+                } catch (error) {
+                  mostrarAlerta('danger', obtenerMensajeError(error));
+                }
+              }}
             />
-          </Tab.Pane>
+          </Tab.Pane>}
 
           {esAdministrador && (
             <Tab.Pane eventKey="usuarios">

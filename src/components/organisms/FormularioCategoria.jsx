@@ -3,9 +3,13 @@ import { Card, Form } from 'react-bootstrap';
 import CampoFormulario from '../molecules/CampoFormulario';
 import Boton from '../atoms/Boton';
 import { validarRequerido } from '../../utils/validaciones';
+import { crearCategoriaRequestDto } from '../../dto/categoria.dto';
 
 function FormularioCategoria(props) {
-  const [nombre, setNombre] = useState(props.categoriaAEditar || '');
+  const categoria = typeof props.categoriaAEditar === 'object' ? props.categoriaAEditar : null;
+  const [nombre, setNombre] = useState(categoria?.nombre || props.categoriaAEditar || '');
+  const [descripcion, setDescripcion] = useState(categoria?.descripcion || '');
+  const [padreId, setPadreId] = useState(categoria?.padreId ?? '');
   const [error, setError] = useState('');
 
   const manejarEnvio = (e) => {
@@ -18,7 +22,7 @@ function FormularioCategoria(props) {
 
     try {
       if (props.alGuardar) {
-        props.alGuardar(nombre.trim());
+        props.alGuardar(crearCategoriaRequestDto({ nombre, descripcion, padreId }));
       }
     } catch (err) {
       setError(err.message);
@@ -44,6 +48,25 @@ function FormularioCategoria(props) {
             }}
             error={error}
           />
+
+          <CampoFormulario
+            etiqueta="Descripción"
+            marcador="Describe la categoría"
+            valor={descripcion}
+            alCambiar={(e) => setDescripcion(e.target.value)}
+          />
+          <Form.Group className="mb-3">
+            <Form.Label>Categoría padre</Form.Label>
+            <Form.Select value={padreId} onChange={(e) => setPadreId(e.target.value)}>
+              <option value="">Sin categoría padre</option>
+              {(props.categorias || []).filter((item) =>
+                typeof item !== 'object' || item.id !== categoria?.id
+              ).map((item) => {
+                const objeto = typeof item === 'object' ? item : { id: item, nombre: item };
+                return <option key={objeto.id} value={objeto.id}>{objeto.nombre}</option>;
+              })}
+            </Form.Select>
+          </Form.Group>
 
           <div className="d-flex justify-content-end gap-2 mt-4">
             <Boton

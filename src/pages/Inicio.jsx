@@ -1,40 +1,16 @@
-import { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Alert, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import Boton from '../components/atoms/Boton';
-import { listarProductos } from '../services/productoService';
-import { listarCategorias } from '../services/categoriaService';
+import useCatalogo from '../hooks/useCatalogo';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useCarrito from '../hooks/useCarrito';
-import { obtenerMensajeError } from '../services/api';
 
 const Inicio = () => {
   useTituloPagina('Inicio');
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const [productos, setProductos] = useState([]);
-  const [estaCargando, setEstaCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState('');
-  const categorias = listarCategorias();
-
-  useEffect(() => {
-    let vigente = true;
-    listarProductos()
-      .then((respuesta) => {
-        const lista = Array.isArray(respuesta) ? respuesta : respuesta.content || [];
-        if (vigente) setProductos(lista);
-      })
-      .catch((error) => {
-        if (vigente) setErrorCarga(obtenerMensajeError(error));
-      })
-      .finally(() => {
-        if (vigente) setEstaCargando(false);
-      });
-    return () => {
-      vigente = false;
-    };
-  }, []);
+  const { productos, categorias, cargando: estaCargando, error: errorCarga } = useCatalogo();
 
   const productosDestacados = productos.slice(0, 3);
 

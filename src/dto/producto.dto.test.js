@@ -6,7 +6,7 @@ describe('crearProductoRequestDto', () => {
     expect(crearProductoRequestDto({
       nombre: 'Taladro',
       descripcion: 'Taladro eléctrico',
-      categoria: 'Herramientas',
+      categoriaId: 12,
       precioVenta: '24990.50',
       stock: '8',
       imagenUrl: '/taladro.jpg',
@@ -16,7 +16,7 @@ describe('crearProductoRequestDto', () => {
     })).toEqual({
       nombre: 'Taladro',
       descripcion: 'Taladro eléctrico',
-      categoria: 'Herramientas',
+      categoriaId: 12,
       precio: 24990.5,
       stock: 8,
       imagenUrl: '/taladro.jpg',

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { CarritoContext } from './CarritoContexto';
+import useCatalogo from '../hooks/useCatalogo';
 
 const CLAVE_ALMACENAMIENTO = 'ferreteria_los_maestros_carrito';
 
@@ -36,6 +37,8 @@ function normalizarElementoCarrito(elemento) {
 }
 
 export function CarritoProvider(props) {
+  const catalogo = useCatalogo();
+  const [avisoCatalogo, setAvisoCatalogo] = useState('');
   const [elementosCarrito, setElementosCarrito] = useState(() => {
     try {
       const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO);
@@ -52,6 +55,43 @@ export function CarritoProvider(props) {
       return;
     }
   }, [elementosCarrito]);
+
+  useEffect(() => {
+    const manejarStorage = (evento) => {
+      if (evento.key !== CLAVE_ALMACENAMIENTO) return;
+      try {
+        setElementosCarrito(evento.newValue ? JSON.parse(evento.newValue).map(normalizarElementoCarrito) : []);
+      } catch {
+        setElementosCarrito([]);
+      }
+    };
+    window.addEventListener('storage', manejarStorage);
+    return () => window.removeEventListener('storage', manejarStorage);
+  }, []);
+
+  useEffect(() => {
+    if (!catalogo?.productos?.length) return;
+    const temporizador = window.setTimeout(() => {
+      setElementosCarrito((actual) => {
+        const ajustados = [];
+        for (const item of actual) {
+          const producto = catalogo.productos.find((candidato) => Number(candidato.id) === Number(item.id));
+          if (!producto || producto.activo === false || Number(producto.stock) <= 0) {
+            setAvisoCatalogo('Se quitó un producto del carrito porque ya no está disponible.');
+            continue;
+          }
+          if (Number(item.cantidad) > Number(producto.stock)) {
+            ajustados.push(normalizarElementoCarrito({ ...item, producto, cantidad: Number(producto.stock) }));
+            setAvisoCatalogo('Se ajustó una cantidad al stock disponible.');
+          } else {
+            ajustados.push(normalizarElementoCarrito({ ...item, producto }));
+          }
+        }
+        return ajustados;
+      });
+    }, 0);
+    return () => window.clearTimeout(temporizador);
+  }, [catalogo?.productos]);
 
   const agregarAlCarrito = (producto, cantidad = 1) => {
     if (!producto || cantidad <= 0 || obtenerStockDisponible(producto) <= 0) return;
@@ -148,7 +188,9 @@ export function CarritoProvider(props) {
         cantidadTotalArticulos,
         subtotalNeto,
         montoIva,
-        totalPagar
+        totalPagar,
+        avisoCatalogo,
+        limpiarAvisoCatalogo: () => setAvisoCatalogo('')
       }}
     >
       {props.children}

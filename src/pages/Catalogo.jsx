@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Container, Row, Col, Alert, Badge, Spinner } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import FiltroCategoria from '../components/molecules/FiltroCategoria';
 import Boton from '../components/atoms/Boton';
-import { listarProductos } from '../services/productoService';
-import { listarCategorias } from '../services/categoriaService';
-import { obtenerMensajeError } from '../services/api';
+import useCatalogo from '../hooks/useCatalogo';
 import useTituloPagina from '../hooks/useTituloPagina';
 import useCarrito from '../hooks/useCarrito';
 import { verificarStockBajo } from '../utils/stockUtils';
@@ -15,28 +13,9 @@ const Catalogo = () => {
   const parametros = useParams();
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const [productos, setProductos] = useState([]);
-  const [estaCargando, setEstaCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState('');
-  const categorias = listarCategorias();
+  const { productos, categorias, cargando: estaCargando, error: errorCarga } = useCatalogo();
   const [mensajeNotificacion, setMensajeNotificacion] = useState('');
 
-  useEffect(() => {
-    let vigente = true;
-    listarProductos()
-      .then((respuesta) => {
-        if (vigente) setProductos(Array.isArray(respuesta) ? respuesta : respuesta.content || []);
-      })
-      .catch((error) => {
-        if (vigente) setErrorCarga(obtenerMensajeError(error));
-      })
-      .finally(() => {
-        if (vigente) setEstaCargando(false);
-      });
-    return () => {
-      vigente = false;
-    };
-  }, []);
 
   let productosVisibles = productos;
   let titulo = 'Catálogo Completo';
@@ -44,9 +23,20 @@ const Catalogo = () => {
 
   if (parametros.nombre) {
     const categoriaSeleccionada = decodeURIComponent(parametros.nombre);
-    productosVisibles = productos.filter(
-      (prod) => (prod.categoria || '').toLowerCase() === categoriaSeleccionada.toLowerCase()
+    const categoria = categorias.find((item) =>
+      String(typeof item === 'string' ? item : item.nombre).toLowerCase() === categoriaSeleccionada.toLowerCase()
     );
+    const categoriaId = typeof categoria === 'object' ? categoria.id : null;
+    const idsIncluidos = new Set([
+      categoriaId,
+      ...categorias
+        .filter((item) => typeof item === 'object' && item.padreId === categoriaId)
+        .map((item) => item.id)
+    ].filter(Boolean));
+    productosVisibles = productos.filter((prod) => {
+      const coincideNombre = (prod.categoria || '').toLowerCase() === categoriaSeleccionada.toLowerCase();
+      return coincideNombre || (prod.categoriaId != null && idsIncluidos.has(Number(prod.categoriaId)));
+    });
     titulo = `Categoría: ${categoriaSeleccionada}`;
     subtitulo = `Mostrando ${productosVisibles.length} productos en ${categoriaSeleccionada}.`;
   } else if (parametros.texto) {

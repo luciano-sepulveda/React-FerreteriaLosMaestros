@@ -24,6 +24,7 @@ function PanelCategorias(props) {
       {props.mostrarFormularioCategoria && (
         <FormularioCategoria
           categoriaAEditar={props.categoriaEditando}
+          categorias={props.categorias}
           alGuardar={props.alGuardarCategoria}
           alCancelar={props.alCancelarCategoria}
         />
@@ -32,6 +33,7 @@ function PanelCategorias(props) {
       <TablaCategorias
         categorias={categorias}
         alEditarCategoria={props.alEditarCategoria}
+        alEliminarCategoria={props.alEliminarCategoria}
       />
     </div>
   );

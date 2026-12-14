@@ -16,7 +16,11 @@ import Administracion from './pages/Administracion';
 import NoEncontrada from './pages/NoEncontrada';
 import { CarritoProvider } from './context/Carrito';
 import { SesionProvider } from './context/Sesion';
+import { CatalogoProvider } from './context/Catalogo';
 import useSesion from './hooks/useSesion';
+import Perfil from './pages/Perfil';
+import MisPedidos from './pages/MisPedidos';
+import ComprobantePedido from './pages/ComprobantePedido';
 
 function RutaProtegida(props) {
   const { tokenAcceso, usuarioSesion, estaValidandoSesion, tieneRol } = useSesion();
@@ -36,6 +40,7 @@ function RutaProtegida(props) {
 const App = () => {
   return (
     <SesionProvider>
+      <CatalogoProvider>
       <CarritoProvider>
         <BrowserRouter>
           <Routes>
@@ -47,6 +52,9 @@ const App = () => {
               <Route path="/categoria/:nombre" element={<Catalogo />} />
               <Route path="/buscar/:texto" element={<Catalogo />} />
               <Route path="/carrito" element={<Carrito />} />
+              <Route path="/perfil" element={<RutaProtegida rolesPermitidos={['ADMINISTRADOR','VENDEDOR','CLIENTE']}><Perfil /></RutaProtegida>} />
+              <Route path="/mis-pedidos" element={<RutaProtegida rolesPermitidos={['ADMINISTRADOR','VENDEDOR','CLIENTE']}><MisPedidos /></RutaProtegida>} />
+              <Route path="/pedido/:id" element={<RutaProtegida rolesPermitidos={['ADMINISTRADOR','VENDEDOR','CLIENTE']}><ComprobantePedido /></RutaProtegida>} />
               <Route path="/nosotros" element={<Nosotros />} />
               <Route path="/contacto" element={<Contacto />} />
               <Route path="/blog" element={<Blog />} />
@@ -74,6 +82,7 @@ const App = () => {
           </Routes>
         </BrowserRouter>
       </CarritoProvider>
+      </CatalogoProvider>
     </SesionProvider>
   );
 };

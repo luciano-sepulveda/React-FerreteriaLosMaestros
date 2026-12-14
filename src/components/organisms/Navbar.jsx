@@ -110,6 +110,8 @@ const Navbar = () => {
 
             {usuarioAutenticado ? (
               <>
+                <Button as={NavLink} to="/mis-pedidos" variant="outline-light" size="sm">Mis pedidos</Button>
+                <Button as={NavLink} to="/perfil" variant="outline-light" size="sm">Mi perfil</Button>
                 <span className="text-light small">{nombreUsuario}</span>
                 <Button
                   type="button"

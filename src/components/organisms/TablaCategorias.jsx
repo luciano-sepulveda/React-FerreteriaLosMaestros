@@ -10,15 +10,19 @@ function TablaCategorias(props) {
         <thead className="table-light">
           <tr>
             <th>Nombre de Categoría</th>
+            <th>Descripción</th>
+            <th>Categoría padre</th>
+            <th>Productos / Subcategorías</th>
             <th className="text-end">Acción</th>
           </tr>
         </thead>
         <tbody>
           {categorias.map((cat) => (
             <FilaCategoria
-              key={cat}
+              key={typeof cat === 'object' ? cat.id : cat}
               categoria={cat}
               alEditar={props.alEditarCategoria}
+              alEliminar={props.alEliminarCategoria}
             />
           ))}
         </tbody>

@@ -17,7 +17,9 @@ function normalizarProducto(producto) {
     stockMinimo: Number.isFinite(stockMinimo) ? stockMinimo : 0,
     imagenUrl: producto.imagenUrl ?? '',
     codigo: producto.codigo ?? '',
-    activo: producto.activo ?? true
+    activo: producto.activo ?? true,
+    ...(producto.categoriaId != null ? { categoriaId: Number(producto.categoriaId) } : {}),
+    ...(producto.categoriaPadre != null ? { categoriaPadre: producto.categoriaPadre } : {})
   };
 }
 
@@ -52,4 +54,14 @@ export async function actualizarProducto(id, datos) {
 export async function eliminarProducto(id) {
   const respuesta = await api.delete(`/productos/${id}`);
   return respuesta.data;
+}
+
+export async function listarProductosCriticos(signal) {
+  const respuesta = await api.get('/productos/criticos', { signal });
+  return Array.isArray(respuesta.data) ? respuesta.data.map(normalizarProducto) : [];
+}
+
+export async function reponerProducto(id, cantidad) {
+  const respuesta = await api.patch(`/productos/${id}/reposicion`, { cantidad });
+  return normalizarProducto(respuesta.data);
 }

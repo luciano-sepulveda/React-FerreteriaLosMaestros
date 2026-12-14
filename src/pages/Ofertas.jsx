@@ -1,40 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Container, Row, Col, Alert, Badge, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import BannerOferta from '../components/molecules/BannerOferta';
 import TarjetaProducto from '../components/molecules/TarjetaProducto';
 import Boton from '../components/atoms/Boton';
-import { listarProductos } from '../services/productoService';
+import useCatalogo from '../hooks/useCatalogo';
 import useCarrito from '../hooks/useCarrito';
 import useTituloPagina from '../hooks/useTituloPagina';
-import { obtenerMensajeError } from '../services/api';
-
 const Ofertas = () => {
   useTituloPagina('Ofertas y Remates - Ferretería Los Maestros');
   const navegar = useNavigate();
   const { agregarAlCarrito } = useCarrito();
-  const [productosEnOferta, setProductosEnOferta] = useState([]);
-  const [estaCargando, setEstaCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState('');
+  const { productos, cargando: estaCargando, error: errorCarga } = useCatalogo();
+  const productosEnOferta = productos.filter((producto) => Boolean(producto.enOferta));
   const [alerta, setAlerta] = useState('');
-
-  useEffect(() => {
-    let vigente = true;
-    listarProductos()
-      .then((respuesta) => {
-        const productos = Array.isArray(respuesta) ? respuesta : respuesta.content || [];
-        if (vigente) setProductosEnOferta(productos.filter((producto) => Boolean(producto.enOferta)));
-      })
-      .catch((error) => {
-        if (vigente) setErrorCarga(obtenerMensajeError(error));
-      })
-      .finally(() => {
-        if (vigente) setEstaCargando(false);
-      });
-    return () => {
-      vigente = false;
-    };
-  }, []);
 
 
   const manejarAgregarCarrito = (producto, cantidad = 1) => {

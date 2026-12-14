@@ -1,4 +1,4 @@
-# Ferretería Los Maestros: frontend
+# Ferretería Los Maestros
 
 ## Integrantes
 
@@ -6,129 +6,113 @@
 | --- | --- |
 | Luciano Sepulveda Valdes | luci.sepulveda@duocuc.cl |
 
-## Caso
+## Qué armé
 
-Ferretería Los Maestros.
+Armé el frontend del caso Ferretería Los Maestros como una aplicación React para particulares y contratistas de La Serena. Aquí se puede recorrer el catálogo, consultar stock, crear cotizaciones y pedidos, seguir pedidos, revisar comprobantes, actualizar el perfil y usar la administración según el rol.
 
-## Descripción del caso
+La tienda tiene más de 20 años de trayectoria y atiende materiales de construcción, herramientas y ferretería general. El objetivo fue ordenar el trabajo de bodega y ventas sin obligar a recargar la página.
 
-Trabajé sobre el caso de una ferretería familiar de La Serena, con 22 años de trayectoria, que vende materiales de construcción, herramientas y artículos de ferretería general a particulares y contratistas. Antes de digitalizar sus procesos, la atención manual podía provocar errores de stock, más de 40 llamadas diarias para cotizar y dificultades con los pagos.
+## Material complementario
 
-Quise que la aplicación ayudara a consultar el stock, gestionar pedidos para retiro o despacho, llevar el control de las cuentas corrientes de contratistas y administrar usuarios y roles.
-
-## Proyecto
-
-Armé el frontend para recorrer el catálogo, comprar productos y administrar la Ferretería Los Maestros.
-
-## Backend
-
-[Backend Spring Boot](https://github.com/luciano-sepulveda/FerreteriaLosMaestrosBackend)
+- Documentación del proyecto
+- Video de presentación EFT
+- [Backend Spring Boot](https://github.com/luciano-sepulveda/FerreteriaLosMaestrosBackend)
+- Swagger: se puede configurar desde la URL pública del backend.
+- Frontend desplegado: se puede configurar desde la infraestructura utilizada en el examen.
 
 ## Tecnologías
 
-- React
+- React 19
 - Vite
 - React Bootstrap
 - React Router
 - Axios
+- Leaflet y React Leaflet
 - Vitest
 
-## Estructura del proyecto
+## Sesión y roles
 
-```text
-src/
-├── App.jsx
-├── components/
-│   ├── atoms/
-│   ├── molecules/
-│   ├── organisms/
-│   └── templates/
-├── context/
-├── data/
-├── dto/
-│   ├── autenticacion.dto.js
-│   ├── pedido.dto.js
-│   ├── producto.dto.js
-│   └── usuario.dto.js
-├── hooks/
-├── pages/
-├── services/
-│   ├── api.js
-│   ├── autenticacionService.js
-│   ├── pedidoService.js
-│   ├── productoService.js
-│   ├── rolService.js
-│   └── usuarioService.js
-└── utils/
-```
+Guardo el token y los datos visibles del usuario en `sessionStorage` para mantenerlos durante la pestaña. Al recargar se valida la sesión con `GET /auth/perfil`. Si llega HTTP 401, el contexto limpia la sesión y devuelve a inicio de sesión.
 
-## Configuración y ejecución
+`sessionStorage` reduce el alcance a una pestaña, pero no protege el token frente a un ataque XSS. Por eso el proyecto todavía necesita el cuidado habitual de React: no insertar HTML sin validar, minimizar scripts externos y confiar siempre en las validaciones del backend.
 
-Creé un archivo `.env` en la raíz y ahí configuro la URL base del backend con `VITE_API_URL`. Para trabajar en local uso:
+| Rol | Qué puede hacer |
+| --- | --- |
+| ADMINISTRADOR | Sitio público, administración completa, usuarios, categorías, productos, críticos, cuentas corrientes, pedidos y reportes |
+| VENDEDOR | Sitio público, administración sin usuarios ni categorías, productos, críticos, pedidos y reportes |
+| CLIENTE | Catálogo, ofertas, carrito, perfil, cuenta corriente propia, mis pedidos y comprobantes |
+
+## Cómo se mantiene todo actualizado
+
+Implementé un sondeo automático con `useSondeo`. Los productos se consultan cada 10 segundos, los pedidos cada 8 segundos, los usuarios y reportes cada 30 segundos. La pestaña oculta pausa el sondeo y al volver, recuperar el foco o volver a estar online se hace una carga inmediata.
+
+Los productos y categorías viven en `CatalogoProvider`, dentro de la sesión. Las páginas públicas leen ese contexto, así que una edición hecha en administración aparece sin recargar. Si una carga falla mientras ya existen datos, se conserva lo anterior y se muestra un aviso discreto de reintento.
+
+## Cómo se conecta con el backend
+
+Una compra empieza en el carrito. El formulario elige retiro o despacho. Para despacho usa el mapa de cobertura y obliga a elegir una ubicación cubierta y escribir la dirección. El cliente puede consultar su cuenta corriente antes de marcar el pago pendiente a fin de mes.
+
+Luego el frontend crea el DTO del pedido y llama a `pedidoService`. El servidor valida cobertura y stock, calcula neto, IVA, despacho y total, y descuenta el stock cuando corresponde. Cotización y pedido se diferencian con el tipo enviado al contrato.
+
+Después se consulta `GET /pedidos/{id}/comprobante` y el comprobante se renderiza con los datos reales del servidor. `obtenerMensajeError` presenta mensajes de Axios para respuesta, red o timeout y especialmente para códigos 400, 401, 403, 404 y 409.
+
+## Categorías y productos
+
+Las categorías ahora vienen de `/categorias`, no de archivos locales ni `sessionStorage`. La categoría padre incluye sus subcategorías al filtrar el catálogo. Los formularios de producto envían `categoriaId`.
+
+## Cuenta corriente y perfil
+
+El perfil usa `PUT /auth/perfil`, acepta RUT validado con dígito verificador y permite cambiar la clave solo entregando la clave actual. El perfil y Mis pedidos muestran saldo, límite y disponible cuando la cuenta corriente está habilitada.
+
+## Mapa y cobertura
+
+Usé Leaflet y React Leaflet. `MapaUbicacion` muestra la sucursal y permite abrir direcciones en Google Maps. `MapaCobertura` muestra el radio de despacho y consulta `/cobertura/verificar` al seleccionar un punto.
+
+## Configuración
+
+Instala las dependencias y crea `.env` con:
 
 ```env
 VITE_API_URL=http://localhost:8080/api/v1
 ```
 
-Cuando quiero conectar con el backend desplegado, uso:
-
-```env
-VITE_API_URL=http://52.200.244.214:8080/api/v1
-```
-
-El frontend desplegado está en: [URL_FRONTEND_DESPLEGADO]
-
-Instalo las dependencias e inicio Vite con:
+Ejecuta:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Para comprobar el proyecto, ejecuto:
+Pruebas:
 
 ```bash
 npm run lint
 npm run test:run
+npm run test:cov
 npm run build
 ```
 
-## Cómo se conecta con el backend
+Los resultados reales quedan en `evidencia/`.
 
-Cuando alguien compra, primero arma su carrito. La página `Carrito` llama a `pedidoService`, que envía la solicitud usando Axios a través de la instancia compartida de `api.js`. El DTO de entrada manda solamente `productoId` y `cantidad` por cada detalle; el servidor valida el stock disponible y calcula el total. Después, la respuesta vuelve a la pantalla para mostrar la confirmación. El precio y el rol los decide el servidor, no el navegador.
+## Evidencia
 
-## Cómo manejo los errores
+- 27 pruebas pasando.
+- Cobertura global: 21.07% de statements y 21.24% de líneas.
 
-Si el servidor responde con un error, muestro el mensaje que devuelve el backend. Si la solicitud tarda más de 10 segundos, aviso que se agotó el tiempo de espera. Si no llega ninguna respuesta, indico que puede estar apagado el backend o haber un problema de CORS. Cuando recibo un 401, se limpia la sesión y la persona vuelve al login.
+## Bitácora real por fecha
 
-## Sesión y roles
-
-Guardé el token de acceso y los datos del usuario en `sessionStorage`. Al recargar la aplicación, restauro la sesión y valido el token con `GET /auth/perfil`. Al cerrar sesión o recibir una respuesta HTTP 401, borro esos datos.
-
-Elegí `sessionStorage` porque la sesión se limita a la pestaña y desaparece al cerrarla. También consideré el riesgo: como JavaScript puede leer sus valores, una vulnerabilidad XSS podría exponer el token. Una alternativa más segura sería usar una cookie `HttpOnly` con `SameSite` y aplicar protección CSRF en las solicitudes que modifican datos.
-
-| Rol | Qué ve | Qué puede hacer |
-| --- | --- | --- |
-| ADMINISTRADOR | Sitio público y panel de administración completo, incluida la pestaña Usuarios | Gestionar productos e inventario, desactivar productos, gestionar usuarios y roles, revisar pedidos y cambiar sus estados |
-| VENDEDOR | Sitio público y panel de administración sin la pestaña Usuarios | Gestionar productos y stock, revisar pedidos y cambiar sus estados; no puede desactivar productos |
-| CLIENTE | Catálogo, ofertas, detalles de productos y carrito | Comprar y revisar el contenido público; no ve controles de administración y no puede acceder al panel |
-
-## Material complementario ERS2
-
-[Documento de especificación de requisitos](https://docs.google.com/document/d/1Gh91Q_U7tulzz5iQi-vL2zBv6b06waYbvyVzYlDONYM/edit?tab=t.0)
-
-## Pruebas
-
-Probé el proyecto con 27 pruebas distribuidas en 17 archivos y todas pasan. Dejé la evidencia en la carpeta `evidencia/`.
-
-## Bitácora
-
-| Integrante | Trabajo |
+| Fecha | Qué pasó |
 | --- | --- |
-| Luciano-Sepulveda | Pedidos |
-| Luciano-Sepulveda | Pantalla de error |
-| Luciano-Sepulveda | Sesión y usuarios |
-| Luciano-Sepulveda | Panel de administración |
-| Luciano-Sepulveda | Limpieza |
-| Luciano-Sepulveda | Corrección de errores de lint |
-| Luciano-Sepulveda | Pruebas unitarias |
+| 2026-11-29 | Ajusté usuario, sesión y el frontend de administración. |
+| 2026-11-28 | Corrigí carrito, autenticación, roles, precios y pedidos con Axios y DTO. |
+| 2026-11-21 | Modifiqué componentes y props de la interfaz. |
+| 2026-11-07 | Limpié información sensible y dejé la estructura base preparada para despliegue. |
+| 2026-10-25 | Integré pruebas unitarias y corrijo errores encontrados por lint y ejecución. |
+| 2026-10-24 | Ajusté moléculas y componentes colapsados. |
+| 2026-10-18 | Construí panel de administración, blog, contacto, nosotros, registro y navegación de catálogo/carrito. |
+| 2026-10-14 | Creé las rutas principales, Login, Inicio, Catálogo, navbar y validaciones. |
+| 2026-10-08 | Fusioné la estructura de átomos y moléculas. |
+| 2026-10-07 | Organicé componentes, rutas y utilidades de precio y stock. |
+| 2026-10-01 | Subí la primera versión del proyecto. |
+| 2026-09-30 | Preparé la primera subida funcional del repositorio. |
+| 2026-09-24 | Creé el repositorio inicial. |

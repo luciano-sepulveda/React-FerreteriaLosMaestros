@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Form, Row, Col } from 'react-bootstrap';
 import CampoFormulario from '../molecules/CampoFormulario';
 import Boton from '../atoms/Boton';
-import { CATEGORIAS } from '../../data/productos';
 
 function FormularioProducto(props) {
   const datosIniciales = (p) => ({
     codigo: p?.codigo || '',
     nombre: p?.nombre || '',
-    categoria: p?.categoria || CATEGORIAS[0] || 'Materiales de construcción',
+    categoriaId: p?.categoriaId ?? '',
     subcategoria: p?.subcategoria || '',
     marca: p?.marca || '',
     unidad: p?.unidad || 'Unidad',
@@ -41,6 +40,7 @@ function FormularioProducto(props) {
     const nuevosErrores = {};
     if (!datos.codigo.trim()) nuevosErrores.codigo = 'El código es obligatorio (ej: MAT-003).';
     if (!datos.nombre.trim()) nuevosErrores.nombre = 'El nombre es obligatorio.';
+    if (!datos.categoriaId) nuevosErrores.categoriaId = 'Selecciona una categoría.';
     if (!datos.precioVenta || Number(datos.precioVenta) <= 0) {
       nuevosErrores.precioVenta = 'Ingresa un precio de venta válido mayor a 0.';
     }
@@ -104,13 +104,16 @@ function FormularioProducto(props) {
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold small">Categoría *</Form.Label>
             <Form.Select
-              value={datos.categoria}
-              onChange={(e) => manejarCambio('categoria', e.target.value)}
+              value={datos.categoriaId}
+              onChange={(e) => manejarCambio('categoriaId', e.target.value)}
               className="py-2"
             >
-              {(props.categorias?.length ? props.categorias : CATEGORIAS).map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
+              {(props.categorias || []).map((cat) => (
+                <option
+                  key={typeof cat === 'object' ? cat.id : cat}
+                  value={typeof cat === 'object' ? cat.id : cat}
+                >
+                  {typeof cat === 'object' ? `${cat.padreId ? '  └ ' : ''}${cat.nombre}` : cat}
                 </option>
               ))}
             </Form.Select>

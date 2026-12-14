@@ -1,127 +1,107 @@
 
 > ferreterialosmaestros2react@0.0.0 test:cov
-> vitest run --coverage --reporter=verbose
+> vitest run --coverage
 
 
- RUN  v5.0.5 C:/Users/Notebook/React-FerreteriaLosMaestros
+ RUN  v5.0.5 /home/ubuntu/React-FerreteriaLosMaestros
       Coverage enabled with v8
 
- ✓ src/context/Carrito.test.jsx > CarritoProvider > calcula el neto y el IVA a partir del total 84ms
- ✓ src/services/pedidoService.test.js > pedidoService > crea pedidos y devuelve el cuerpo de la respuesta 17ms
- ✓ src/services/pedidoService.test.js > pedidoService > normaliza el listado y resuelve los datos del usuario relacionado 158ms
- ✓ src/services/pedidoService.test.js > pedidoService > actualiza el estado usando PATCH 2ms
- ✓ src/context/Carrito.test.jsx > CarritoProvider > no agrega al carrito un producto sin stock 36ms
- ✓ src/context/Sesion.test.jsx > SesionProvider > reconoce rolNombre del perfil como un rol administrativo 981ms
- ✓ src/components/molecules/ControlCantidad.test.jsx > ControlCantidad > deshabilita el botón + al llegar al stock máximo 852ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > muestra Administración para ADMINISTRADOR 1114ms
- ✓ src/components/atoms/Boton.test.jsx > Boton > ejecuta alHacerClic al hacer clic 902ms
- ✓ src/components/organisms/FormularioLogin.test.jsx > FormularioLogin > muestra los errores de validación al enviar el formulario vacío 1062ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > muestra Administración para VENDEDOR 129ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > no muestra Administración para CLIENTE 226ms
- ✓ src/services/productoService.test.js > productoService > normaliza el precio decimal, stock e imagen de los productos de la API 16ms
- ✓ src/services/productoService.test.js > productoService > actualiza un producto y devuelve el cuerpo de la respuesta 2ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > convierte la dirección y los detalles en el formato de la API 9ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > agrega las observaciones al final de la dirección de despacho 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > usa una dirección de retiro fija y válida 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > completa una dirección de despacho demasiado corta 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > limita la dirección a 200 caracteres 3ms
- ✓ src/services/rolService.test.js > rolService > obtiene los roles disponibles desde el backend 16ms
- ✓ src/services/usuarioService.test.js > usuarioService > normaliza los nombres y roles recibidos del backend 15ms
- ✓ src/utils/validaciones.test.js > validarCorreo > rechaza un correo sin arroba 14ms
- ✓ src/dto/autenticacion.dto.test.js > crearRegistroRequestDto > adapta los datos del formulario al contrato de registro 12ms
- ✓ src/dto/producto.dto.test.js > crearProductoRequestDto > devuelve los campos exactos del contrato y normaliza los números 9ms
- ✓ src/utils/stockUtils.test.js > obtenerEstadoStock > pide reponer con variante warning y requiereAlerta true cuando el stock está bajo el mínimo 4ms
- ✓ src/dto/usuario.dto.test.js > crearUsuarioRequestDto > envía solo los campos admitidos por el backend 8ms
- ✓ src/services/api.test.js > obtenerMensajeError > combina el mensaje principal con los detalles de validación 3ms
 
  Test Files  17 passed (17)
       Tests  27 passed (27)
-   Start at  01:29:39
-   Duration  17.45s (environment 65%, setup 13%, import 10%, tests 6%, worker 3%, transform 3%)
+   Start at  03:28:48
+   Duration  26.13s (environment 70%, setup 9%, import 8%, tests 8%, worker 5%, transform 1%)
 
-Environment  jsdom was created 17 times · 61.00s total, 65% of tracked time
+Environment  jsdom was created 17 times · 15.02s total, 70% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
- % Coverage report from v8
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
 -------------------|---------|----------|---------|---------|-------------------
-File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |    22.1 |    15.63 |   17.79 |   22.39 |
- components/atoms  |   41.17 |     42.3 |      25 |   43.75 |
-  Boton.jsx        |     100 |    88.88 |     100 |     100 | 11,15
-  CampoNumero.jsx  |    62.5 |    42.85 |      50 |    62.5 | 9-11
-  Descuento.jsx    |       0 |        0 |       0 |       0 | 4-6
-  ...ificacion.jsx |       0 |        0 |       0 |       0 | 3
-  Etiqueta.jsx     |       0 |        0 |       0 |       0 | 4
-  Precio.jsx       |       0 |        0 |       0 |       0 | 4
-  Stock.jsx        |       0 |        0 |       0 |       0 | 4
- ...ents/molecules |   18.75 |    15.38 |     5.4 |   19.35 |
-  BannerOferta.jsx |       0 |        0 |       0 |       0 | 6-10
-  ...ormulario.jsx |     100 |    62.06 |     100 |     100 | 5-12,31
-  Carrito.jsx      |       0 |        0 |       0 |       0 | 8-20
-  ...lCantidad.jsx |   53.33 |    45.45 |      25 |   53.33 | 11-12,17-18,23-25
-  FichaTecnica.jsx |       0 |        0 |       0 |       0 | 8-12
-  ...Categoria.jsx |       0 |        0 |       0 |       0 | 5-15
-  FilaPedido.jsx   |       0 |        0 |       0 |       0 | 6-53
-  FilaProducto.jsx |       0 |        0 |       0 |       0 | 8-39
-  FilaUsuario.jsx  |       0 |        0 |       0 |       0 | 5-46
-  ...Categoria.jsx |       0 |        0 |       0 |       0 | 4-26
-  ResumenTotal.jsx |       0 |        0 |       0 |       0 | 4-52
-  ...aArticulo.jsx |       0 |        0 |       0 |       0 | 6-40
-  ...Indicador.jsx |       0 |        0 |       0 |       0 | 4-6
-  ...aProducto.jsx |       0 |        0 |       0 |       0 | 14-106
- ...ents/organisms |    6.38 |     3.78 |    2.14 |    7.16 |
-  ...nteCompra.jsx |       0 |        0 |       0 |       0 | 8-103
-  ...eProducto.jsx |       0 |        0 |       0 |       0 | 9-65
-  ...Solicitud.jsx |       0 |      100 |       0 |       0 | 6
-  Footer.jsx       |       0 |      100 |       0 |       0 | 4-5
-  ...Categoria.jsx |       0 |        0 |       0 |       0 | 8-43
-  ...rioCompra.jsx |       0 |        0 |       0 |       0 | 10-220
-  ...oContacto.jsx |       0 |        0 |       0 |       0 | 7-126
-  ...arioLogin.jsx |   55.17 |     37.5 |   33.33 |   59.25 | 30-32,40-43,51-54
-  ...oProducto.jsx |       0 |        0 |       0 |       0 | 8-193
-  ...oRegistro.jsx |       0 |        0 |       0 |       0 | 13-170
-  ...ioUsuario.jsx |       0 |        0 |       0 |       0 | 10-148
-  ListaCarrito.jsx |       0 |        0 |       0 |       0 | 6-52
-  Navbar.jsx       |   57.89 |     64.7 |      25 |   57.89 | 20-25,30-31,75
-  ...ategorias.jsx |       0 |        0 |       0 |       0 | 6-8
-  ...lCriticos.jsx |       0 |        0 |       0 |       0 | 5-7
-  ...lReportes.jsx |       0 |        0 |       0 |       0 | 7-71
-  ...licitudes.jsx |       0 |        0 |       0 |       0 | 5-7
-  ...lUsuarios.jsx |       0 |        0 |       0 |       0 | 7-10
-  ...nistrador.jsx |       0 |        0 |       0 |       0 | 4-11
-  ...Dashboard.jsx |       0 |        0 |       0 |       0 | 7-53
-  ...enTotales.jsx |       0 |        0 |       0 |       0 | 7-46
-  ...ategorias.jsx |       0 |        0 |       0 |       0 | 5-18
-  ...aCriticos.jsx |       0 |        0 |       0 |       0 | 6-89
-  ...nventario.jsx |       0 |        0 |       0 |       0 | 7-46
-  TablaPedidos.jsx |       0 |        0 |       0 |       0 | 5-36
-  ...aUsuarios.jsx |       0 |        0 |       0 |       0 | 5-20
-  TarjetaLogin.jsx |       0 |        0 |       0 |       0 | 7-53
- ...ents/templates |       0 |      100 |       0 |       0 |
-  ...Principal.jsx |       0 |      100 |       0 |       0 | 5-6
- context           |    63.2 |    41.81 |   62.85 |   62.83 |
-  Carrito.jsx      |   53.33 |    34.37 |      50 |   53.44 | ...12,118-119,124
-  Sesion.jsx       |   71.42 |    52.17 |   76.47 |   71.69 | ...28,51-53,66,81
- services          |    33.1 |     34.3 |   41.86 |   31.34 |
-  api.js           |    31.7 |    20.63 |   33.33 |   32.43 | ...28,41-42,53-68
-  ...ionService.js |       0 |      100 |       0 |       0 | 4-15
-  ...riaService.js |       0 |        0 |       0 |       0 | 5-74
-  pedidoService.js |      75 |    45.45 |   88.88 |   73.68 | 5-6,45-50
-  ...ctoService.js |      55 |    78.57 |   57.14 |   52.63 | 24-27,36-42,51-52
-  rolService.js    |     100 |       50 |     100 |     100 | 5
-  ...rioService.js |   31.25 |       25 |   42.85 |   26.66 | 14-17,26-42
- utils             |   20.75 |    15.25 |   17.64 |   21.56 |
-  ...tearPrecio.js |       0 |        0 |       0 |       0 | 1-3
-  reportesUtils.js |       0 |        0 |       0 |       0 | 2-42
-  stockUtils.js    |    37.5 |       25 |      50 |    37.5 | 2-5,10,15
-  validaciones.js  |   38.09 |       28 |      50 |   38.09 | 9,16-37
+All files          |   21.07 |    14.07 |   16.45 |   21.24 |                   
+ components/atoms  |   41.17 |     42.3 |      25 |   43.75 |                   
+  Boton.jsx        |     100 |    88.88 |     100 |     100 | 11,15             
+  CampoNumero.jsx  |    62.5 |    42.85 |      50 |    62.5 | 9-11              
+  Descuento.jsx    |       0 |        0 |       0 |       0 | 4-6               
+  ...ificacion.jsx |       0 |        0 |       0 |       0 | 3                 
+  Etiqueta.jsx     |       0 |        0 |       0 |       0 | 4                 
+  Precio.jsx       |       0 |        0 |       0 |       0 | 4                 
+  Stock.jsx        |       0 |        0 |       0 |       0 | 4                 
+ ...ents/molecules |    17.3 |       14 |    5.12 |      18 |                   
+  BannerOferta.jsx |       0 |        0 |       0 |       0 | 6-10              
+  ...ormulario.jsx |     100 |    62.06 |     100 |     100 | 5-12,31           
+  Carrito.jsx      |       0 |        0 |       0 |       0 | 8-20              
+  ...lCantidad.jsx |   53.33 |    45.45 |      25 |   53.33 | 11-12,17-18,23-25 
+  FichaTecnica.jsx |       0 |        0 |       0 |       0 | 8-12              
+  ...Categoria.jsx |       0 |        0 |       0 |       0 | 5-27              
+  FilaPedido.jsx   |       0 |        0 |       0 |       0 | 6-53              
+  FilaProducto.jsx |       0 |        0 |       0 |       0 | 8-39              
+  FilaUsuario.jsx  |       0 |        0 |       0 |       0 | 5-46              
+  ...Categoria.jsx |       0 |        0 |       0 |       0 | 4-27              
+  ...Ubicacion.jsx |       0 |        0 |       0 |       0 | 4-7               
+  ResumenTotal.jsx |       0 |        0 |       0 |       0 | 4-52              
+  ...aArticulo.jsx |       0 |        0 |       0 |       0 | 6-40              
+  ...Indicador.jsx |       0 |        0 |       0 |       0 | 4-6               
+  ...aProducto.jsx |       0 |        0 |       0 |       0 | 14-106            
+ ...ents/organisms |    6.08 |     3.19 |    2.02 |     6.8 |                   
+  ...nteCompra.jsx |       0 |        0 |       0 |       0 | 8-133             
+  ...eProducto.jsx |       0 |        0 |       0 |       0 | 9-65              
+  ...Solicitud.jsx |       0 |      100 |       0 |       0 | 6                 
+  Footer.jsx       |       0 |      100 |       0 |       0 | 4-5               
+  ...Categoria.jsx |       0 |        0 |       0 |       0 | 9-66              
+  ...rioCompra.jsx |       0 |        0 |       0 |       0 | 10-220            
+  ...oContacto.jsx |       0 |        0 |       0 |       0 | 7-126             
+  ...arioLogin.jsx |   55.17 |     37.5 |   33.33 |   59.25 | 30-32,40-43,51-54 
+  ...oProducto.jsx |       0 |        0 |       0 |       0 | 7-196             
+  ...oRegistro.jsx |       0 |        0 |       0 |       0 | 14-162            
+  ...ioUsuario.jsx |       0 |        0 |       0 |       0 | 8-135             
+  ListaCarrito.jsx |       0 |        0 |       0 |       0 | 6-52              
+  ...Cobertura.jsx |       0 |        0 |       0 |       0 | 7-39              
+  Navbar.jsx       |   57.89 |     62.5 |      25 |   57.89 | 18-23,28-29,73    
+  ...ategorias.jsx |       0 |        0 |       0 |       0 | 6-8               
+  ...lCriticos.jsx |       0 |        0 |       0 |       0 | 5-7               
+  ...lReportes.jsx |       0 |        0 |       0 |       0 | 7-71              
+  ...licitudes.jsx |       0 |        0 |       0 |       0 | 5-7               
+  ...lUsuarios.jsx |       0 |        0 |       0 |       0 | 7-10              
+  ...nistrador.jsx |       0 |      100 |       0 |       0 | 4                 
+  ...Dashboard.jsx |       0 |        0 |       0 |       0 | 7-53              
+  ...enTotales.jsx |       0 |        0 |       0 |       0 | 7-46              
+  ...ategorias.jsx |       0 |        0 |       0 |       0 | 5-21              
+  ...aCriticos.jsx |       0 |        0 |       0 |       0 | 6-89              
+  ...nventario.jsx |       0 |        0 |       0 |       0 | 7-46              
+  TablaPedidos.jsx |       0 |        0 |       0 |       0 | 5-36              
+  ...aUsuarios.jsx |       0 |        0 |       0 |       0 | 5-20              
+  TarjetaLogin.jsx |       0 |        0 |       0 |       0 | 7-53              
+ ...ents/templates |       0 |      100 |       0 |       0 |                   
+  ...Principal.jsx |       0 |      100 |       0 |       0 | 5-6               
+ context           |   54.16 |    30.76 |   51.02 |   53.64 |                   
+  Carrito.jsx      |   45.65 |    26.66 |   44.44 |   45.88 | ...58-159,164,193 
+  Catalogo.jsx     |       0 |        0 |       0 |       0 | 8-20              
+  Sesion.jsx       |   69.69 |    52.17 |   72.22 |   69.64 | ...53,66,77-78,86 
+ services          |   31.72 |    34.32 |   31.48 |   29.62 |                   
+  api.js           |    31.7 |    19.04 |   33.33 |   32.43 | ...28,41-42,53-68 
+  ...ionService.js |       0 |      100 |       0 |       0 | 4-20              
+  ...riaService.js |       0 |        0 |       0 |       0 | 4-24              
+  ...uraService.js |       0 |      100 |       0 |       0 | 4-12              
+  ...nteService.js |       0 |      100 |       0 |       0 | 4-10              
+  pedidoService.js |   51.72 |    43.47 |   58.33 |      48 | 5-6,43-48,57-75   
+  ...ctoService.js |   45.83 |    68.75 |   44.44 |   43.47 | 28-31,40-46,55-66 
+  ...rteService.js |       0 |        0 |       0 |       0 | 4-21              
+  rolService.js    |     100 |       50 |     100 |     100 | 5                 
+  ...rioService.js |   27.77 |       25 |    37.5 |   23.52 | 14-17,26-47       
+ utils             |   15.94 |    13.84 |   17.64 |   16.92 |                   
+  ...cionSondeo.js |       0 |      100 |     100 |       0 | 1-4               
+  ...tearPrecio.js |       0 |        0 |       0 |       0 | 1-3               
+  reportesUtils.js |       0 |        0 |       0 |       0 | 2-42              
+  stockUtils.js    |    37.5 |       25 |      50 |    37.5 | 2-5,10,15         
+  validaciones.js  |   24.24 |    22.58 |      50 |    25.8 | 9,16-48           
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 22.1% ( 191/864 )
-Branches     : 15.63% ( 146/934 )
-Functions    : 17.79% ( 50/281 )
-Lines        : 22.39% ( 176/786 )
+Statements   : 21.07% ( 200/949 )
+Branches     : 14.07% ( 145/1030 )
+Functions    : 16.45% ( 52/316 )
+Lines        : 21.24% ( 184/866 )
 ================================================================================

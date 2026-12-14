@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Form, Row, Col } from 'react-bootstrap';
 import CampoFormulario from '../molecules/CampoFormulario';
 import Boton from '../atoms/Boton';
+import { crearRegistroRequestDto } from '../../dto/autenticacion.dto';
 import {
   validarCorreo,
   validarClave,
@@ -17,7 +18,7 @@ function FormularioRegistro(props) {
     telefono: '',
     clave: '',
     confirmarClave: '',
-    tipoCliente: 'particular',
+    tipoCliente: 'PARTICULAR',
     razonSocial: ''
   });
 
@@ -53,7 +54,7 @@ function FormularioRegistro(props) {
       nuevosErrores.confirmarClave = 'Las contraseñas no coinciden.';
     }
 
-    if (datos.tipoCliente === 'contratista') {
+    if (datos.tipoCliente === 'CONTRATISTA') {
       const errorRazon = validarRequerido(datos.razonSocial, 'Razón Social / Empresa');
       if (errorRazon) nuevosErrores.razonSocial = errorRazon;
     }
@@ -69,17 +70,7 @@ function FormularioRegistro(props) {
     setEsperando(true);
     setTimeout(() => {
       setEsperando(false);
-      const datosParaRegistrar = {
-        nombreCompleto: datos.nombreCompleto,
-        rut: datos.rut,
-        correo: datos.correo,
-        clave: datos.clave,
-        telefono: datos.telefono,
-        tipoCliente: datos.tipoCliente,
-        razonSocial: datos.razonSocial,
-        rol: datos.tipoCliente === 'contratista' ? 'Contratista' : 'Particular',
-        fechaRegistro: new Date().toLocaleDateString('es-CL')
-      };
+      const datosParaRegistrar = crearRegistroRequestDto(datos);
 
       if (props.alRegistrarExitoso) {
         props.alRegistrarExitoso(datosParaRegistrar);
@@ -135,12 +126,12 @@ function FormularioRegistro(props) {
           onChange={(e) => manejarCambio('tipoCliente', e.target.value)}
           className="py-2"
         >
-          <option value="particular">Particular (Compras al contado / boleta)</option>
-          <option value="contratista">Contratista (Beneficio crédito 30 días / factura)</option>
+          <option value="PARTICULAR">Particular (Compras al contado / boleta)</option>
+          <option value="CONTRATISTA">Contratista (Beneficio crédito 30 días / factura)</option>
         </Form.Select>
       </Form.Group>
 
-      {datos.tipoCliente === 'contratista' && (
+      {datos.tipoCliente === 'CONTRATISTA' && (
         <CampoFormulario
           etiqueta="Razón Social o Nombre de Fantasía *"
           marcador="Ej: Constructora del Elqui SpA"

@@ -1,44 +1,17 @@
 
 > ferreterialosmaestros2react@0.0.0 test:run
-> vitest run --reporter=verbose
+> vitest run
 
 
- RUN  v5.0.5 C:/Users/Notebook/React-FerreteriaLosMaestros
+ RUN  v5.0.5 /home/ubuntu/React-FerreteriaLosMaestros
 
- ✓ src/context/Carrito.test.jsx > CarritoProvider > calcula el neto y el IVA a partir del total 55ms
- ✓ src/context/Carrito.test.jsx > CarritoProvider > no agrega al carrito un producto sin stock 11ms
- ✓ src/services/pedidoService.test.js > pedidoService > crea pedidos y devuelve el cuerpo de la respuesta 8ms
- ✓ src/services/pedidoService.test.js > pedidoService > normaliza el listado y resuelve los datos del usuario relacionado 244ms
- ✓ src/services/pedidoService.test.js > pedidoService > actualiza el estado usando PATCH 2ms
- ✓ src/context/Sesion.test.jsx > SesionProvider > reconoce rolNombre del perfil como un rol administrativo 680ms
- ✓ src/components/molecules/ControlCantidad.test.jsx > ControlCantidad > deshabilita el botón + al llegar al stock máximo 701ms
- ✓ src/components/atoms/Boton.test.jsx > Boton > ejecuta alHacerClic al hacer clic 766ms
- ✓ src/components/organisms/FormularioLogin.test.jsx > FormularioLogin > muestra los errores de validación al enviar el formulario vacío 829ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > muestra Administración para ADMINISTRADOR 856ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > muestra Administración para VENDEDOR 113ms
- ✓ src/components/organisms/Navbar.test.jsx > Navbar por rol > no muestra Administración para CLIENTE 105ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > convierte la dirección y los detalles en el formato de la API 7ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > agrega las observaciones al final de la dirección de despacho 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > usa una dirección de retiro fija y válida 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > completa una dirección de despacho demasiado corta 1ms
- ✓ src/dto/pedido.dto.test.js > crearPedidoRequestDto > limita la dirección a 200 caracteres 3ms
- ✓ src/services/productoService.test.js > productoService > normaliza el precio decimal, stock e imagen de los productos de la API 12ms
- ✓ src/services/productoService.test.js > productoService > actualiza un producto y devuelve el cuerpo de la respuesta 2ms
- ✓ src/dto/producto.dto.test.js > crearProductoRequestDto > devuelve los campos exactos del contrato y normaliza los números 7ms
- ✓ src/services/usuarioService.test.js > usuarioService > normaliza los nombres y roles recibidos del backend 10ms
- ✓ src/services/rolService.test.js > rolService > obtiene los roles disponibles desde el backend 12ms
- ✓ src/utils/validaciones.test.js > validarCorreo > rechaza un correo sin arroba 9ms
- ✓ src/dto/autenticacion.dto.test.js > crearRegistroRequestDto > adapta los datos del formulario al contrato de registro 8ms
- ✓ src/dto/usuario.dto.test.js > crearUsuarioRequestDto > envía solo los campos admitidos por el backend 5ms
- ✓ src/utils/stockUtils.test.js > obtenerEstadoStock > pide reponer con variante warning y requiereAlerta true cuando el stock está bajo el mínimo 3ms
- ✓ src/services/api.test.js > obtenerMensajeError > combina el mensaje principal con los detalles de validación 2ms
 
  Test Files  17 passed (17)
       Tests  27 passed (27)
-   Start at  01:29:19
-   Duration  18.05s (environment 75%, setup 11%, import 9%, tests 4%, transform 1%, worker 1%)
+   Start at  03:28:25
+   Duration  21.84s (environment 75%, setup 8%, import 8%, tests 7%, worker 1%, transform 1%)
 
-Environment  jsdom was created 17 times · 79.76s total, 75% of tracked time
+Environment  jsdom was created 17 times · 14.36s total, 75% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 

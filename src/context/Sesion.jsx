@@ -73,6 +73,11 @@ export function SesionProvider(props) {
     setErrorSesion('');
   }, []);
 
+  const actualizarUsuarioSesion = useCallback((usuario) => {
+    sessionStorage.setItem('usuarioSesion', JSON.stringify(usuario));
+    setUsuarioSesion(usuario);
+  }, []);
+
   const tieneRol = useCallback((rolesPermitidos) => {
     if (!usuarioSesion) return false;
     const rolesUsuario = [
@@ -102,6 +107,7 @@ export function SesionProvider(props) {
         errorSesion,
         iniciarSesion,
         cerrarSesion,
+        actualizarUsuarioSesion,
         tieneRol
       }}
     >

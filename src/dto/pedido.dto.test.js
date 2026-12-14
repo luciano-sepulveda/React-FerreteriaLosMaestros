@@ -2,28 +2,43 @@ import { describe, expect, it } from 'vitest';
 import { crearPedidoRequestDto } from './pedido.dto';
 
 describe('crearPedidoRequestDto', () => {
-  it('convierte la dirección y los detalles en el formato de la API', () => {
+  it('convierte el pedido despacho y los detalles al contrato', () => {
     expect(crearPedidoRequestDto({
-      tipoEntrega: 'despacho',
-      direccionEntrega: '  Calle 123  '
+      tipo: 'PEDIDO',
+      tipoEntrega: 'DESPACHO',
+      direccionEntrega: '  Calle 123  ',
+      latitud: -29.9,
+      longitud: -71.25,
+      observaciones: 'Entregar en portería',
+      pagoPendienteFinMes: true
     }, [
       { id: '7', cantidad: '2' },
       { id: 'no-valido', cantidad: 1 },
       null
     ])).toEqual({
+      tipo: 'PEDIDO',
+      tipoEntrega: 'DESPACHO',
       direccionEntrega: 'Calle 123',
+      latitud: -29.9,
+      longitud: -71.25,
+      observaciones: 'Entregar en portería',
+      pagoPendienteFinMes: true,
       detalles: [{ productoId: 7, cantidad: 2 }]
     });
   });
 
-  it('agrega las observaciones al final de la dirección de despacho', () => {
+  it('mantiene observaciones separadas de la dirección', () => {
     expect(crearPedidoRequestDto({
       direccionEntrega: 'Av. Central 123',
       observaciones: 'Entregar en portería',
       tipoEntrega: 'despacho'
     }, [{ id: 2, cantidad: 1 }]))
       .toEqual({
-        direccionEntrega: 'Av. Central 123 - Obs: Entregar en portería',
+        tipo: 'PEDIDO',
+        tipoEntrega: 'DESPACHO',
+        direccionEntrega: 'Av. Central 123',
+        observaciones: 'Entregar en portería',
+        pagoPendienteFinMes: false,
         detalles: [{ productoId: 2, cantidad: 1 }]
       });
   });
@@ -31,29 +46,36 @@ describe('crearPedidoRequestDto', () => {
   it('usa una dirección de retiro fija y válida', () => {
     expect(crearPedidoRequestDto({
       direccionEntrega: 'Casa',
+      tipo: 'COTIZACION',
       tipoEntrega: 'retiro'
     }, [{ id: 1, cantidad: 1 }]))
       .toEqual({
-        direccionEntrega: 'Retiro en tienda Ferreteria Los Maestros',
+        tipo: 'COTIZACION',
+        tipoEntrega: 'RETIRO',
+        observaciones: '',
+        pagoPendienteFinMes: false,
         detalles: [{ productoId: 1, cantidad: 1 }]
       });
   });
 
-  it('completa una dirección de despacho demasiado corta', () => {
+  it('envía coordenadas para despacho', () => {
     const pedido = crearPedidoRequestDto({
       direccionEntrega: 'Casa',
-      tipoEntrega: 'despacho'
+      tipoEntrega: 'despacho',
+      latitud: -29.9,
+      longitud: -71.25
     }, [{ id: 1, cantidad: 1 }]);
 
-    expect(pedido.direccionEntrega).toBe('Casa - Ferreteria Los Maestros');
+    expect(pedido.latitud).toBe(-29.9);
+    expect(pedido.longitud).toBe(-71.25);
   });
 
-  it('limita la dirección a 200 caracteres', () => {
+  it('normaliza la dirección sin recortarla ni mezclar observaciones', () => {
     const pedido = crearPedidoRequestDto({
       direccionEntrega: 'A'.repeat(300),
       tipoEntrega: 'despacho'
     }, [{ id: 1, cantidad: 1 }]);
 
-    expect(pedido.direccionEntrega).toHaveLength(200);
+    expect(pedido.direccionEntrega).toHaveLength(300);
   });
 });

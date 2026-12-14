@@ -12,7 +12,10 @@ describe('crearRegistroRequestDto', () => {
     })).toEqual({
       nombre: 'Ana Pérez',
       correo: 'ana@example.cl',
-      clave: 'ClaveSegura123'
+      clave: 'ClaveSegura123',
+      rut: '11.111.111-1',
+      telefono: '+56912345678',
+      tipoCliente: 'PARTICULAR'
     });
   });
 });

@@ -14,3 +14,8 @@ export async function obtenerPerfilApi() {
   const respuesta = await api.get('/auth/perfil');
   return respuesta.data;
 }
+
+export async function actualizarPerfil(datos) {
+  const respuesta = await api.put('/auth/perfil', datos);
+  return respuesta.data;
+}

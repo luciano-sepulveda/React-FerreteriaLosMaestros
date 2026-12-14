@@ -9,15 +9,17 @@ import ResumenTotales from '../components/organisms/ResumenTotales';
 import FormularioCompra from '../components/organisms/FormularioCompra';
 import ComprobanteCompra from '../components/organisms/ComprobanteCompra';
 import ErrorSolicitud from '../components/organisms/ErrorSolicitud';
-import { crearPedido } from '../services/pedidoService';
+import { crearPedido, obtenerComprobante } from '../services/pedidoService';
 import { crearPedidoRequestDto } from '../dto/pedido.dto';
 import { obtenerMensajeError } from '../services/api';
+import useCatalogo from '../hooks/useCatalogo';
 
 const Carrito = () => {
   useTituloPagina('Carrito de Compras y Pedidos');
   const navegar = useNavigate();
   const { tokenAcceso, usuarioSesion, cerrarSesion } = useSesion();
   const usuarioActivo = usuarioSesion;
+  const { refrescar: refrescarCatalogo } = useCatalogo();
 
   const {
     elementosCarrito,
@@ -77,7 +79,6 @@ const Carrito = () => {
     if (!verificarSesionParaCompra()) return;
 
     const nuevaCotizacion = {
-      folio: `COT-${Date.now().toString().slice(-6)}`,
       esCotizacion: true,
       fecha: new Date().toLocaleDateString('es-CL', {
         year: 'numeric',
@@ -110,7 +111,8 @@ const Carrito = () => {
         nuevaCotizacion.tipoEntrega
       );
       const pedidoGuardado = await crearPedido(datosPedido);
-      setOrdenFinal({ ...nuevaCotizacion, ...pedidoGuardado, items: nuevaCotizacion.items });
+      const comprobante = await obtenerComprobante(pedidoGuardado.id);
+      setOrdenFinal(comprobante);
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
@@ -131,7 +133,6 @@ const Carrito = () => {
     }
     const ordenGenerada = {
       ...datosComprador,
-      folio: `PED-${Date.now().toString().slice(-6)}`,
       esCotizacion: false,
       items: [...elementosCarrito],
       subtotalNeto,
@@ -144,8 +145,10 @@ const Carrito = () => {
       setEstaEnviando(true);
       const datosPedido = crearPedidoRequestDto(ordenGenerada, elementosCarrito, tipoEntrega);
       const pedidoGuardado = await crearPedido(datosPedido);
-      setOrdenFinal({ ...ordenGenerada, ...pedidoGuardado, items: ordenGenerada.items });
+      const comprobante = await obtenerComprobante(pedidoGuardado.id);
+      setOrdenFinal(comprobante);
       vaciarCarrito();
+      await refrescarCatalogo();
       setPasoActual('confirmacion');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {

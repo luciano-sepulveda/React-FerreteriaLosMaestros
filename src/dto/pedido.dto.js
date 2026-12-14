@@ -1,25 +1,4 @@
-export function crearPedidoRequestDto(datosFormulario, itemsCarrito, tipoEntrega = 'retiro') {
-  const datos = typeof datosFormulario === 'string'
-    ? { direccionEntrega: datosFormulario }
-    : datosFormulario || {};
-  const observaciones = String(datos.observaciones || '').trim();
-  const tipoEntregaNormalizado = datos.tipoEntrega || tipoEntrega;
-  let direccionEntrega;
-
-  if (tipoEntregaNormalizado === 'despacho') {
-    direccionEntrega = String(datos.direccionEntrega || '').trim();
-    if (direccionEntrega.length < 5) {
-      direccionEntrega = `${direccionEntrega || 'Despacho'} - Ferreteria Los Maestros`;
-    }
-  } else {
-    direccionEntrega = 'Retiro en tienda Ferreteria Los Maestros';
-  }
-
-  if (observaciones) {
-    direccionEntrega = `${direccionEntrega} - Obs: ${observaciones}`;
-  }
-  direccionEntrega = direccionEntrega.slice(0, 200).trim();
-
+export function crearPedidoRequestDto(datosFormulario = {}, itemsCarrito) {
   if (!Array.isArray(itemsCarrito)) {
     throw new Error('El carrito no contiene una lista de productos válida.');
   }
@@ -41,8 +20,22 @@ export function crearPedidoRequestDto(datosFormulario, itemsCarrito, tipoEntrega
     throw new Error('El pedido debe incluir al menos un producto con identificador válido.');
   }
 
+  const tipoEntrega = String(datosFormulario.tipoEntrega || 'RETIRO').toUpperCase();
+  const esDespacho = tipoEntrega === 'DESPACHO';
+  const latitud = Number(datosFormulario.latitud);
+  const longitud = Number(datosFormulario.longitud);
+  const coordenadasDespacho = esDespacho && Number.isFinite(latitud) && Number.isFinite(longitud)
+    ? { latitud, longitud }
+    : {};
   return {
-    direccionEntrega,
+    tipo: String(datosFormulario.tipo || 'PEDIDO').toUpperCase(),
+    tipoEntrega,
+    ...(esDespacho ? {
+      direccionEntrega: String(datosFormulario.direccionEntrega || '').trim(),
+      ...coordenadasDespacho
+    } : {}),
+    observaciones: String(datosFormulario.observaciones || '').trim(),
+    pagoPendienteFinMes: Boolean(datosFormulario.pagoPendienteFinMes),
     detalles
   };
 }

@@ -15,16 +15,17 @@ function FiltroCategoria(props) {
       />
 
       {listaCategorias.map((categoria) => {
-        const estaActiva = props.categoriaSeleccionada === categoria;
+        const nombre = typeof categoria === 'string' ? categoria : categoria.nombre;
+        const estaActiva = props.categoriaSeleccionada === nombre;
         return (
           <Boton
-            key={categoria}
+            key={typeof categoria === 'string' ? categoria : categoria.id}
             tipo="button"
             variante={estaActiva ? 'warning' : 'outline-secondary'}
             tamano="sm"
             claseAdicional={`w-auto px-3 ${estaActiva ? 'text-dark' : ''}`}
-            alHacerClic={() => props.alSeleccionarCategoria && props.alSeleccionarCategoria(categoria)}
-            texto={categoria}
+            alHacerClic={() => props.alSeleccionarCategoria && props.alSeleccionarCategoria(nombre)}
+            texto={nombre}
           />
         );
       })}

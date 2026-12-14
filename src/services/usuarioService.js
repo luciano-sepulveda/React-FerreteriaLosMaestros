@@ -41,3 +41,8 @@ export async function eliminarUsuario(id) {
   const respuesta = await api.delete(`/usuarios/${id}`);
   return respuesta.data;
 }
+
+export async function actualizarCuentaCorriente(id, datos) {
+  const respuesta = await api.patch(`/usuarios/${id}/cuenta-corriente`, datos);
+  return respuesta.data;
+}

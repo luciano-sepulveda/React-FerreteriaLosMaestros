@@ -5,6 +5,36 @@ import { FilaResumen } from '../molecules/ResumenTotal';
 import { formatearPrecio } from '../../utils/formatearPrecio';
 
 function ComprobanteCompra(props) {
+  const comprobante = props.comprobante;
+  if (comprobante) {
+    const cliente = comprobante.cliente || {};
+    const items = comprobante.items || [];
+    return (
+      <Card className="border-0 shadow-lg rounded-4 overflow-hidden my-3">
+        <Card.Header className="bg-dark text-white p-4">
+          <h4 className="text-warning mb-1">Ferretería Los Maestros</h4>
+          <div>Folio: {comprobante.folio}</div>
+        </Card.Header>
+        <Card.Body className="p-4">
+          <p><strong>Tipo:</strong> {comprobante.tipo} · <strong>Estado:</strong> {comprobante.estado}</p>
+          <p><strong>Fecha:</strong> {comprobante.fechaCreacion}</p>
+          {comprobante.validoHasta && <p><strong>Válido hasta:</strong> {comprobante.validoHasta}</p>}
+          <p><strong>Cliente:</strong> {cliente.nombre} · {cliente.rut} · {cliente.correo} · {cliente.telefono}</p>
+          <p><strong>Entrega:</strong> {comprobante.tipoEntrega} {comprobante.direccionEntrega || ''}</p>
+          <Table bordered responsive>
+            <thead><tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
+            <tbody>{items.map((item, indice) => <tr key={`${item.codigo}-${indice}`}><td>{item.codigo}</td><td>{item.nombre}</td><td>{item.cantidad}</td><td>{formatearPrecio(item.precioUnitario)}</td><td>{formatearPrecio(item.subtotal)}</td></tr>)}</tbody>
+          </Table>
+          <FilaResumen etiqueta="Subtotal Neto" valor={comprobante.subtotalNeto || 0} />
+          <FilaResumen etiqueta="IVA" valor={comprobante.montoIva || 0} />
+          <FilaResumen etiqueta="Despacho" valor={comprobante.costoDespacho || 0} />
+          <FilaResumen etiqueta="Total" valor={comprobante.total || 0} esTotal />
+          {comprobante.pagoPendienteFinMes && <p className="text-warning fw-bold">Pago pendiente a fin de mes</p>}
+          <Boton texto="Imprimir" variante="outline-dark" alHacerClic={() => window.print()} claseAdicional="px-3" />
+        </Card.Body>
+      </Card>
+    );
+  }
   if (!props.orden) return null;
 
   const esCotizacion = Boolean(props.orden.esCotizacion);

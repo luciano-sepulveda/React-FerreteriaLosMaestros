@@ -23,11 +23,13 @@ describe('pedidoService', () => {
     expect(api.post).toHaveBeenCalledWith('/pedidos', pedido);
   });
 
-  it('normaliza el listado y resuelve los datos del usuario relacionado', async () => {
+  it('normaliza el listado usando los datos de usuario incluidos por el pedido', async () => {
     api.get.mockResolvedValue({
       data: [{
         id: 8,
         usuarioId: 4,
+        usuarioNombre: 'Ana Pérez',
+        usuarioCorreo: 'ana@example.cl',
         fechaCreacion: '2026-11-28T12:00:00',
         estado: 'PENDIENTE',
         total: 2500,
@@ -51,6 +53,8 @@ describe('pedidoService', () => {
     }])).resolves.toEqual([{
       id: 8,
       usuarioId: 4,
+      usuarioNombre: 'Ana Pérez',
+      usuarioCorreo: 'ana@example.cl',
       fechaCreacion: '2026-11-28T12:00:00',
       estado: 'PENDIENTE',
       total: 2500,

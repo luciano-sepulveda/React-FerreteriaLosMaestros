@@ -1,14 +1,17 @@
-export function crearRegistroRequestDto(formulario) {
+export function crearRegistroRequestDto(datos = {}) {
   return {
-    nombre: formulario.nombreCompleto,
-    correo: formulario.correo,
-    clave: formulario.clave
+    nombre: String(datos.nombreCompleto || datos.nombre || '').trim(),
+    correo: String(datos.correo || '').trim(),
+    clave: String(datos.clave || ''),
+    rut: String(datos.rut || '').trim(),
+    telefono: String(datos.telefono || '').trim(),
+    tipoCliente: String(datos.tipoCliente || 'PARTICULAR').toUpperCase()
   };
 }
 
-export function crearLoginRequestDto(formulario) {
+export function crearLoginRequestDto(datos = {}) {
   return {
-    correo: formulario.correo,
-    clave: formulario.clave
+    correo: String(datos.correo || '').trim(),
+    clave: String(datos.clave || '')
   };
 }
