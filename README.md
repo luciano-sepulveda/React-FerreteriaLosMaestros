@@ -6,6 +6,8 @@
 | --- | --- |
 | Luciano Sepulveda Valdes | luci.sepulveda@duocuc.cl |
 
+- Link video EXT: https://drive.google.com/drive/folders/1Z7rhouj-i3PjnG6CXs6-PIOr-AuFWgX9
+
 ## Qué armé
 
 Armé el frontend del caso Ferretería Los Maestros como una aplicación React para particulares y contratistas de La Serena. Aquí se puede recorrer el catálogo, consultar stock, crear cotizaciones y pedidos, seguir pedidos, revisar comprobantes, actualizar el perfil y usar la administración según el rol.
@@ -18,7 +20,7 @@ La tienda tiene más de 20 años de trayectoria y atiende materiales de construc
 - Video de presentación EFT
 - [Backend Spring Boot](https://github.com/luciano-sepulveda/FerreteriaLosMaestrosBackend)
 - Swagger: se puede configurar desde la URL pública del backend.
-- Frontend desplegado: se puede configurar desde la infraestructura utilizada en el examen.
+- Frontend desplegado: 98.82.245.37.
 
 ## Tecnologías
 

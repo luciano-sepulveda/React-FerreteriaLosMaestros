@@ -10,7 +10,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reportOnFailure: true,
-      include: ['src/utils/**', 'src/services/**', 'src/components/**', 'src/context/**'],
+      reporter: ['text', 'html', 'json-summary'],
+      include: ['src/utils/**', 'src/services/**', 'src/components/**', 'src/context/**', 'src/hooks/**'],
       exclude: ['**/*.test.js', '**/*.test.jsx'],
     },
   },
