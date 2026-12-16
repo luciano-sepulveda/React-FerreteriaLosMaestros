@@ -1,0 +1,12 @@
+
+> ferreterialosmaestros2react@0.0.0 dev
+> vite --host 0.0.0.0 --port 5173
+
+9:52:18 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.3.1  ready in 432 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.31.40.216:5173/  ens5
+9:53:10 PM [vite] .env changed, restarting server...
+9:53:10 PM [vite] server restarted.

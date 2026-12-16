@@ -81,15 +81,15 @@ const Inicio = () => {
 
           <Row className="g-3 justify-content-center">
             {categorias.map((categoriaItem, indice) => (
-              <Col key={categoriaItem} xs={6} sm={4} md={4} lg={3} xl={2}>
+              <Col key={categoriaItem?.id || categoriaItem} xs={6} sm={4} md={4} lg={3} xl={2}>
                 <Card
                   className="text-center p-3 h-100 border shadow-sm rounded-3 bg-light tarjeta-categoria-efecto"
-                  onClick={() => navegar(`/categoria/${encodeURIComponent(categoriaItem)}`)}
+                  onClick={() => navegar(`/categoria/${encodeURIComponent(categoriaItem?.nombre || categoriaItem)}`)}
                 >
                   <div className="fs-2 mb-2">
                     {indice % 9 === 0 ? '' : indice % 9 === 1 ? '' : indice % 9 === 2 ? '' : indice % 9 === 3 ? '' : indice % 9 === 4 ? '' : indice % 9 === 5 ? '' : indice % 9 === 6 ? '' : indice % 9 === 7 ? '' : ''}
                   </div>
-                  <span className="fw-semibold small text-dark d-block">{categoriaItem}</span>
+                  <span className="fw-semibold small text-dark d-block">{categoriaItem?.nombre || categoriaItem}</span>
                 </Card>
               </Col>
             ))}

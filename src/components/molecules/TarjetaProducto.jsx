@@ -45,7 +45,7 @@ function TarjetaProducto(props) {
           <Stock texto={estadoStock.texto} variante={estadoStock.variante} />
         </div>
 
-        <span className="text-muted small mb-1">{props.producto.categoria || ''} · {props.producto.marca || ''}</span>
+        <span className="text-muted small mb-1">{props.producto.categoria?.nombre || props.producto.categoriaNombre || (typeof props.producto.categoria === "string" ? props.producto.categoria : "")} · {props.producto.marca || ''}</span>
         <Card.Title
           className="h6 fw-bold text-dark text-truncate cursor-puntero"
           title={props.producto.nombre}
