@@ -7,6 +7,7 @@
 | Luciano Sepulveda Valdes | luci.sepulveda@duocuc.cl |
 
 - Link video EXT: https://drive.google.com/drive/folders/1Z7rhouj-i3PjnG6CXs6-PIOr-AuFWgX9
+- Enlace Carpeta Drive CON TODA LA DOCUMENTACION : https://drive.google.com/drive/folders/1Ohfo5ks348yBIH9QcuKaWfnINH91GmTV
 
 ## Qué armé
 
